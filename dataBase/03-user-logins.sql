@@ -3,7 +3,8 @@
 -- Re-running sets the same email and role.
 
 UPDATE users SET email = 'meitala@t-more.co.il', role = 'manager' WHERE id_user = 1;
-UPDATE users SET email = 'neta@T-more.co.il', role = 'employee' WHERE id_user = 2;
+-- Neta: system role manager (sees team docs/tasks across projects; not user-admin)
+UPDATE users SET email = 'neta@T-more.co.il', role = 'manager' WHERE id_user = 2;
 UPDATE users SET email = 'noa@T-more.co.il', role = 'employee' WHERE id_user = 3;
 UPDATE users SET email = 'may@T-more.co.il', role = 'employee' WHERE id_user = 4;
 UPDATE users SET email = 'mor@T-more.co.il', role = 'employee' WHERE id_user = 5;

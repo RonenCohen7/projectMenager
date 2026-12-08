@@ -10,7 +10,7 @@ import {
     InvoiceStatus, invoiceLabel, leadStatuses, MemberRole, memberRoleLabel, ProjectKind, ProjectPhase, phaseLabel,
     projectStatuses, statusLabel, Urgency, urgencyLabel, UserRole
 } from "../../models/enum";
-import { fullName, hoursLeftText, isPrivileged } from "../../utils/utils";
+import { fullName, hoursLeftText, isAdmin, isPrivileged } from "../../utils/utils";
 import { projectService } from "../../service/projectService";
 import { clientService } from "../../service/clientService";
 import { notificationService } from "../../service/notificationService";
@@ -157,7 +157,7 @@ export function ProjectForm({ project, kind, onSaved }: ProjectFormProps) {
 
             <section className="pform-section">
                 <h3>שיוך עובדים לפרויקט</h3>
-                <p className="note">רק עובדים ששויכו לפרויקט יראו אותו ויוכלו לתעד ולבצע בו משימות.</p>
+                <p className="note">רק עובדים ששויכו לפרויקט יראו אותו ויוכלו לתעד ולבצע בו משימות. מנהל/ת ואדמין רואים את כל הפרויקטים גם בלי שיוך.</p>
                 <div className="pform-members">
                     {memberSelect(MemberRole.Manager)}
                     {memberSelect(MemberRole.Executor)}
@@ -218,7 +218,7 @@ export function ProjectForm({ project, kind, onSaved }: ProjectFormProps) {
 
             {canEdit && (
                 <div className="pform-actions">
-                    {project && me?.role === UserRole.Admin && <Button color="error" onClick={remove}>מחיקת הפרויקט</Button>}
+                    {project && isAdmin(me?.role) && <Button color="error" onClick={remove}>מחיקת הפרויקט</Button>}
                     {project && kind === ProjectKind.Lead && <Button variant="outlined" onClick={convert}>המרה לפרויקט פעיל</Button>}
                     <span className="grow" />
                     <Button type="submit" variant="contained" disabled={busy}>{project ? "שמירת השינויים" : "יצירה"}</Button>

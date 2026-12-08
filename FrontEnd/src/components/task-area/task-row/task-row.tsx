@@ -34,16 +34,18 @@ export function TaskRow({ task, hideProject }: TaskRowProps) {
     const project = projects.find(p => p.idProject === task.idProject);
     const bucket = dueBucket(task.dueDate);
     const privileged = isPrivileged(me?.role);
-    const canEdit = privileged;
-    const canDelete = privileged || Number(task.idCreatedBy) === Number(me?.idUser);
+    const uid = Number(me?.idUser);
+    //Manager/admin edit any task; employee only own/created (matches BE assertTaskEdit)
+    const canEdit = privileged || Number(task.idOwner) === uid || Number(task.idCreatedBy) === uid;
+    const canDelete = privileged || Number(task.idCreatedBy) === uid;
 
     const [editing, setEditing] = useState(false);
     const [draftText, setDraftText] = useState(task.taskText);
     const [draftWith, setDraftWith] = useState(task.withClient ? "client" : task.idWithUser ? String(task.idWithUser) : "");
     const [busy, setBusy] = useState(false);
 
-    //Privileged users can still adjust fields on done tasks; others keep today's lock.
-    const fieldsLocked = task.isDone && !privileged;
+    //No field edits without canEdit; privileged may still tweak done tasks.
+    const fieldsLocked = !canEdit || (task.isDone && !privileged);
 
 
     async function update(change: Partial<TaskDto>) {

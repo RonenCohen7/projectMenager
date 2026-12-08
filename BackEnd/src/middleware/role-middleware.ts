@@ -21,7 +21,14 @@ export function allowRoles(...roles: UserRole[]) {
 }
 
 
-//Admin and manager see every project, employee only projects he is assigned to
+/**
+ * System roles with department-wide project visibility (not project_members-scoped).
+ * admin  = + users CRUD, delete project/client
+ * manager = create/edit projects & team assignment, clients, invoices, hiring, load map,
+ *           plan/info edits, edit any team task/update — without user-admin / delete rules
+ * employee = project_members only; own/created task field edits; own update edits
+ * (Distinct from project_members.member_role = manager = project lead label.)
+ */
 export function isPrivileged(role: UserRole): boolean {
     return role === UserRole.Admin || role === UserRole.Manager;
 }

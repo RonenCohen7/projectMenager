@@ -104,9 +104,11 @@ class TaskService {
 
 
     //Update Task (text, owner, priority, due date...)
+    //Admin/manager: any visible task. Employee: only tasks they own or created.
     public async updateTask(id: number, task: Partial<TaskDto>, user: TokenUser): Promise<TaskModel> {
         const current = await this.getOneTask(id);
         await this.assertTaskAccess(current, user);
+        this.assertTaskEdit(current, user);
 
         const clean = this.cleanTask({ ...current, ...task });
 
@@ -178,9 +180,18 @@ class TaskService {
             return;
         }
         if (isPrivileged(user.role)) return;
-        if (![task.idOwner, task.idWithUser, task.idCreatedBy].includes(user.idUser)) {
+        if (![task.idOwner, task.idWithUser, task.idCreatedBy].map(Number).includes(Number(user.idUser))) {
             throw new ForbiddenError();
         }
+    }
+
+
+    //Field edits (not done/undo): privileged, or owner/creator of the task
+    private assertTaskEdit(task: TaskModel, user: TokenUser): void {
+        if (isPrivileged(user.role)) return;
+        const uid = Number(user.idUser);
+        if ([task.idOwner, task.idCreatedBy].map(Number).includes(uid)) return;
+        throw new ForbiddenError("אפשר לערוך רק משימה שלך או משימה שיצרת");
     }
 
 

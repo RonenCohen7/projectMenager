@@ -12,10 +12,9 @@ import PhoneOutlinedIcon from "@mui/icons-material/PhoneOutlined";
 import WorkspacePremiumIcon from "@mui/icons-material/WorkspacePremium";
 import type { RootState } from "../../redux/store";
 import type { ClientModel } from "../../models/client-model";
-import { UserRole } from "../../models/enum";
 import { useTitle } from "../../utils/UseTitle";
 import { useProjectDrawer } from "../../utils/UseProjectDrawer";
-import { hueOf, tabOf } from "../../utils/utils";
+import { hueOf, isAdmin, tabOf } from "../../utils/utils";
 import { clientService } from "../../service/clientService";
 import { notificationService } from "../../service/notificationService";
 import { StatusPill } from "../../shared-area/tags/tags";
@@ -128,7 +127,7 @@ export function ClientList() {
                                 </div>
                                 <div className="cl-actions">
                                     <Tooltip title="עריכה"><IconButton size="small" onClick={() => setEditing(client)}><EditOutlinedIcon fontSize="small" /></IconButton></Tooltip>
-                                    {user?.role === UserRole.Admin && (
+                                    {isAdmin(user?.role) && (
                                         <Tooltip title="מחיקה"><IconButton size="small" onClick={() => remove(client)}><DeleteOutlineIcon fontSize="small" /></IconButton></Tooltip>
                                     )}
                                 </div>

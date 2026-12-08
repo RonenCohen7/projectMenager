@@ -89,8 +89,13 @@ export function errorMessage(err: any): string {
     return err?.response?.data?.message || err?.message || "אירעה שגיאה, נסו שוב";
 }
 
+/** admin | manager — department-wide access (see docs/role-matrix.md). */
 export function isPrivileged(role?: UserRole): boolean {
     return role === UserRole.Admin || role === UserRole.Manager;
+}
+
+export function isAdmin(role?: UserRole): boolean {
+    return role === UserRole.Admin;
 }
 
 export function fullName(user?: { firstName: string, lastName?: string | null } | null): string {
