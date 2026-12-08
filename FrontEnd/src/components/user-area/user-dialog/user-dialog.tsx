@@ -84,7 +84,7 @@ export function UserDialog({ user, onClose }: UserDialogProps) {
     }
 
 
-    const isEmployee = watch("role") === UserRole.Employee;
+    const watchedRole = watch("role");
 
 
     return (
@@ -97,7 +97,7 @@ export function UserDialog({ user, onClose }: UserDialogProps) {
                     <TextField label="שם משפחה" {...register("lastName")} />
                     <TextField label="מייל (לכניסה למערכת)" type="email" required className="full" slotProps={{ htmlInput: { dir: "ltr" } }} {...register("email", { required: true })} />
 
-                    <TextField select label="הרשאה" value={watch("role")} onChange={e => setValue("role", e.target.value as UserRole)}>
+                    <TextField select label="הרשאה" value={watchedRole} onChange={e => setValue("role", e.target.value as UserRole)}>
                         {Object.values(UserRole).map(role => <MenuItem key={role} value={role}>{roleLabel[role]}</MenuItem>)}
                     </TextField>
 
@@ -113,9 +113,11 @@ export function UserDialog({ user, onClose }: UserDialogProps) {
                     <section className="full udlg-projects">
                         <h3>פרויקטים מורשים <small>{assigned.size}</small></h3>
                         <p className="note">
-                            {isEmployee
-                                ? "העובד/ת יראה רק את הפרויקטים האלה, ויוכל/תוכל לתעד בהם פגישות, לעדכן שלבים ולבצע משימות."
-                                : "מנהל ואדמין רואים את כל הפרויקטים. השיוך כאן קובע אחריות ומשפיע על מפת העומסים."}
+                            {watchedRole === UserRole.Admin
+                                ? "אדמין רואה את כל הפרויקטים. השיוך כאן קובע אחריות ומשפיע על מפת העומסים."
+                                : watchedRole === UserRole.Manager
+                                    ? "מנהל/ת רואה רק את הפרויקטים ששויכו כאן (כמו עובד/ת). בפרויקטים האלה אפשר לנהל צוות, תיעוד ומשימות — בלי מסך משתמשים ובלי מחיקות אדמין."
+                                    : "העובד/ת יראה רק את הפרויקטים האלה, ויוכל/תוכל לתעד בהם פגישות, לעדכן שלבים ולבצע משימות."}
                         </p>
 
                         <Autocomplete

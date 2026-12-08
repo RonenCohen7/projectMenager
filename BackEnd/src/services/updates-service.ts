@@ -5,7 +5,7 @@ import { TokenUser } from "../models/user-model";
 import { ForbiddenError, ResourceNotFoundError, ValidationError } from "../models/client-errors";
 import { cleanOrNull, dateOrNull, enumOrDefault, numberOrNull, sanitizeText } from "../utils/sanitize";
 import { Priority, UpdateType } from "../enum/enum";
-import { isPrivileged } from "../middleware/role-middleware";
+import { isPrivileged, seesAllProjects } from "../middleware/role-middleware";
 import { projectService } from "./projects-service";
 
 
@@ -41,7 +41,7 @@ class UpdateService {
 
     //Meetings log of all visible projects (export)
     public async getAllUpdates(user: TokenUser): Promise<UpdateModel[]> {
-        const access = isPrivileged(user.role)
+        const access = seesAllProjects(user.role)
             ? { sql: "1 = 1", values: [] as number[] }
             : { sql: "EXISTS (SELECT 1 FROM project_members m WHERE m.id_project = u.id_project AND m.id_user = ?)", values: [user.idUser] };
 
@@ -141,8 +141,11 @@ class UpdateService {
     }
 
 
-    //Delete update (admin + manager)
-    public async deleteUpdate(id: number): Promise<void> {
+    //Delete update (admin + manager) — must have project access
+    public async deleteUpdate(id: number, user: TokenUser): Promise<void> {
+        const current = await this.getOneUpdate(id);
+        await projectService.assertAccess(user, current.idProject);
+
         const info = await dal.execute(`DELETE FROM project_updates WHERE id_update = ?`, [id]) as OkPacketParams;
         if (info.affectedRows === 0) {
             throw new ResourceNotFoundError(id);

@@ -12,10 +12,11 @@ class HiringController {
 
 
     public constructor() {
-        this.router.get("/api/hiring", verifyToken, allowRoles(UserRole.Admin, UserRole.Manager), this.getAllHiring);
-        this.router.post("/api/hiring", verifyToken, allowRoles(UserRole.Admin, UserRole.Manager), this.addHiring);
-        this.router.put("/api/hiring/:id", verifyToken, allowRoles(UserRole.Admin, UserRole.Manager), this.updateHiring);
-        this.router.delete("/api/hiring/:id", verifyToken, allowRoles(UserRole.Admin, UserRole.Manager), this.deleteHiring);
+        // Department-wide hiring board — admin only (managers are project-scoped)
+        this.router.get("/api/hiring", verifyToken, allowRoles(UserRole.Admin), this.getAllHiring);
+        this.router.post("/api/hiring", verifyToken, allowRoles(UserRole.Admin), this.addHiring);
+        this.router.put("/api/hiring/:id", verifyToken, allowRoles(UserRole.Admin), this.updateHiring);
+        this.router.delete("/api/hiring/:id", verifyToken, allowRoles(UserRole.Admin), this.deleteHiring);
     }
 
 

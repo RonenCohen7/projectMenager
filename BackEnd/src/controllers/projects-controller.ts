@@ -154,7 +154,7 @@ class ProjectController {
             const id = Number(request.params.id);
             const idUser = Number(request.params.idUser);
 
-            await projectService.updateMemberLoad(id, idUser, request.body?.loadLevel ?? null);
+            await projectService.updateMemberLoad(id, idUser, request.body?.loadLevel ?? null, request.user!);
 
             response.sendStatus(204);
 
@@ -280,7 +280,7 @@ class ProjectController {
         try {
             const id = Number(request.params.id);
 
-            await updateService.deleteUpdate(id);
+            await updateService.deleteUpdate(id, request.user!);
 
             response.sendStatus(204);
 

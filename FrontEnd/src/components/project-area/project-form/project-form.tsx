@@ -157,7 +157,7 @@ export function ProjectForm({ project, kind, onSaved }: ProjectFormProps) {
 
             <section className="pform-section">
                 <h3>שיוך עובדים לפרויקט</h3>
-                <p className="note">רק עובדים ששויכו לפרויקט יראו אותו ויוכלו לתעד ולבצע בו משימות. מנהל/ת ואדמין רואים את כל הפרויקטים גם בלי שיוך.</p>
+                <p className="note">רק מי ששויך לפרויקט (עובד/ת או מנהל/ת) יראה אותו. אדמין רואה את כל הפרויקטים. מנהל/ת מנהל/ת צוות ומשימות רק בפרויקטים ששויכו לו/לה.</p>
                 <div className="pform-members">
                     {memberSelect(MemberRole.Manager)}
                     {memberSelect(MemberRole.Executor)}

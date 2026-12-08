@@ -9,7 +9,7 @@ import type { RootState } from "../../redux/store";
 import type { UserModel } from "../../models/user-model";
 import { MemberRole, memberRoleLabel, roleLabel } from "../../models/enum";
 import { useTitle } from "../../utils/UseTitle";
-import { fullName, isPrivileged, tabOf } from "../../utils/utils";
+import { fullName, isAdmin, tabOf } from "../../utils/utils";
 import { useProjectDrawer } from "../../utils/UseProjectDrawer";
 import { userService } from "../../service/userService";
 import { notificationService } from "../../service/notificationService";
@@ -89,7 +89,7 @@ export function UserList() {
                                 <TableCell><Chip size="small" label={roleLabel[user.role]} className={`role-chip role-${user.role}`} /></TableCell>
                                 <TableCell>{user.jobPercent}%</TableCell>
                                 <TableCell className="user-projects">
-                                    {isPrivileged(user.role) ? (
+                                    {isAdmin(user.role) ? (
                                         <span className="note">רואה את כל הפרויקטים</span>
                                     ) : (
                                         <>

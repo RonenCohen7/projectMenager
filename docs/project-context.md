@@ -113,8 +113,8 @@ projectmenager/
 |---|---|
 | `/`, `/login` | public |
 | `/projects`, `/hours`, `/leads`, `/done`, `/meeting`, `/board`, `/tasks`, `/agenda`, `/plan`, `/info` | authenticated |
-| `/invoices`, `/clients`, `/staff`, `/load-map` | admin + manager |
-| `/users` | admin only |
+| `/clients` | admin + manager |
+| `/invoices`, `/staff`, `/load-map`, `/users` | admin only |
 
 ---
 
@@ -156,11 +156,11 @@ Core tables from `dataBase/01-init.sql`:
 
 | Role | Capability summary |
 |---|---|
-| `admin` | Full access including users and deleting projects/clients |
-| `manager` | Create/edit projects & leads, assign team, see all project logs/tasks, clients, invoices, hiring, load map, plan, info; **not** `/users` and **not** delete project/client |
-| `employee` (default) | Only projects in `project_members`; can log updates, stages, add/complete tasks; field-edit only own/created tasks |
+| `admin` | Sees **all** projects; users admin; delete project/client; department boards (invoices/staff/load-map/hiring) |
+| `manager` | **Same project visibility as employee** (`project_members` only). On assigned projects: edit project/team, see team docs, assign/edit others’ tasks; clients + plan/info edits; **not** users / deletes / department-wide staff boards |
+| `employee` (default) | Only projects in `project_members`; log updates, stages, add/complete tasks; field-edit only own/created tasks |
 
-Do not confuse `users.role=manager` with `project_members.member_role=manager` (project lead label / load). Full matrix: [`docs/role-matrix.md`](./role-matrix.md).
+Do not confuse `users.role=manager` with `project_members.member_role=manager` (project lead label / load). Visibility bypass is `seesAllProjects` (**admin only**), not `isPrivileged`. Full matrix: [`docs/role-matrix.md`](./role-matrix.md).
 
 Frontend mirrors privileged routes; **server must remain authoritative** (`allowRoles`, membership checks in services).
 
@@ -234,7 +234,7 @@ Timezone for containers: `Asia/Jerusalem`.
 ## 9. Important invariants (do not break casually)
 
 1. **Live `/pm` path hosting** — cookie path, nginx locations, Vite `base`, `VITE_API_URL` must stay aligned.
-2. **Employee project scoping** — always filter via `project_members` on the server.
+2. **Non-admin project scoping** — manager and employee always filter via `project_members` on the server (`seesAllProjects` = admin only).
 3. **Cookie-only JWT + CSRF header** — do not move token to localStorage; keep custom header on mutations.
 4. **`token_version`** — logout/revoke semantics depend on it.
 5. **MySQL volume** — `docker compose down -v` destroys data; init SQL re-runs only on fresh volume.

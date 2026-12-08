@@ -1,7 +1,7 @@
 import { appConfig } from "../utils/app-config";
 import { store } from "../redux/store";
 import { logout } from "../redux/auth-slice";
-import { isPrivileged } from "../utils/utils";
+import { isAdmin, isPrivileged } from "../utils/utils";
 import { authService } from "./authService";
 import { projectService } from "./projectService";
 import { taskService } from "./taskService";
@@ -128,7 +128,9 @@ class LiveService {
     private reload(resources: Resource[]): void {
 
         const data = store.getState().data;
-        const privileged = isPrivileged(store.getState().auth.user?.role);
+        const role = store.getState().auth.user?.role;
+        const privileged = isPrivileged(role);
+        const admin = isAdmin(role);
         const has = (r: Resource) => resources.includes(r);
         const jobs: Promise<unknown>[] = [];
 
@@ -146,7 +148,7 @@ class LiveService {
         }
         if (has("plan") && data.plan !== null) jobs.push(planService.getAll());
         if (has("info") && data.info !== null) jobs.push(infoService.getAll());
-        if (has("hiring") && data.hiring !== null && privileged) jobs.push(hiringService.getAll());
+        if (has("hiring") && data.hiring !== null && admin) jobs.push(hiringService.getAll());
         if (has("settings") && data.heat !== null && privileged) jobs.push(settingsService.getHeat());
 
         Promise.allSettled(jobs);

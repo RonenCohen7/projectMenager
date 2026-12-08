@@ -8,7 +8,7 @@ import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
 import LogoutIcon from "@mui/icons-material/Logout";
 import type { RootState } from "../../redux/store";
 import { roleLabel } from "../../models/enum";
-import { fullName, isPrivileged } from "../../utils/utils";
+import { fullName, isAdmin, isPrivileged } from "../../utils/utils";
 import { authService } from "../../service/authService";
 import { exportService } from "../../service/exportService";
 import { notificationService } from "../../service/notificationService";
@@ -81,7 +81,7 @@ export function Header() {
                 <MuiMenu anchorEl={exportAnchor} open={!!exportAnchor} onClose={() => setExportAnchor(null)}>
                     <MenuItem onClick={() => doExport("projects")}>טבלת פרויקטים (CSV)</MenuItem>
                     <MenuItem onClick={() => doExport("log")}>יומן פגישות ועדכונים (CSV)</MenuItem>
-                    {canEdit && <MenuItem onClick={() => doExport("invoices")}>פרויקטים לחיוב (CSV)</MenuItem>}
+                    {isAdmin(user?.role) && <MenuItem onClick={() => doExport("invoices")}>פרויקטים לחיוב (CSV)</MenuItem>}
                 </MuiMenu>
             </div>
 

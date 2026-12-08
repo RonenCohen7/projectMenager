@@ -5,7 +5,7 @@ import { TokenUser } from "../models/user-model";
 import { ForbiddenError, ResourceNotFoundError, ValidationError } from "../models/client-errors";
 import { dateOrNull, enumOrDefault, numberOrNull, sanitizeText } from "../utils/sanitize";
 import { Priority, UpdateType } from "../enum/enum";
-import { isPrivileged } from "../middleware/role-middleware";
+import { isPrivileged, seesAllProjects } from "../middleware/role-middleware";
 import { projectService } from "./projects-service";
 import { updateService } from "./updates-service";
 
@@ -55,12 +55,12 @@ class TaskService {
 
 
     //Open tasks + tasks closed in the last 14 days.
-    //Employee: tasks of his projects, and general tasks that are his.
+    //Admin: all. Manager/employee: tasks on member projects + general tasks they own/created/with.
     public async getTasks(user: TokenUser): Promise<TaskModel[]> {
         let access = "1 = 1";
         const values: number[] = [];
 
-        if (!isPrivileged(user.role)) {
+        if (!seesAllProjects(user.role)) {
             access = `(
                 EXISTS (SELECT 1 FROM project_members m WHERE m.id_project = t.id_project AND m.id_user = ?)
                 OR (t.id_project IS NULL AND ? IN (t.id_owner, t.id_with_user, t.id_created_by))
@@ -179,7 +179,7 @@ class TaskService {
             await projectService.assertAccess(user, task.idProject);
             return;
         }
-        if (isPrivileged(user.role)) return;
+        if (seesAllProjects(user.role)) return;
         if (![task.idOwner, task.idWithUser, task.idCreatedBy].map(Number).includes(Number(user.idUser))) {
             throw new ForbiddenError();
         }

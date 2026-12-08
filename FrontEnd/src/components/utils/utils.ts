@@ -89,12 +89,17 @@ export function errorMessage(err: any): string {
     return err?.response?.data?.message || err?.message || "אירעה שגיאה, נסו שוב";
 }
 
-/** admin | manager — department-wide access (see docs/role-matrix.md). */
+/** admin only — sees every project without project_members. */
+export function isAdmin(role?: UserRole): boolean {
+    return role === UserRole.Admin;
+}
+
+/** admin | manager — elevated actions on accessible projects (not global visibility). */
 export function isPrivileged(role?: UserRole): boolean {
     return role === UserRole.Admin || role === UserRole.Manager;
 }
 
-export function isAdmin(role?: UserRole): boolean {
+export function seesAllProjects(role?: UserRole): boolean {
     return role === UserRole.Admin;
 }
 

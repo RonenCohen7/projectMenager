@@ -6,7 +6,7 @@ import { cleanOrNull, dateOrNull, enumOrDefault, numberOrNull } from "../utils/s
 import { ProjectDetailsModel, ProjectDto, ProjectMemberDto, ProjectMemberModel, ProjectModel } from "../models/project-model";
 import { TokenUser } from "../models/user-model";
 import { InvoiceStatus, LeadStatus, LoadLevel, MemberRole, ProjectKind, ProjectPhase, ProjectStatus, UpdateType, Urgency } from "../enum/enum";
-import { isPrivileged } from "../middleware/role-middleware";
+import { isAdmin, seesAllProjects } from "../middleware/role-middleware";
 import { clientService } from "./clients-service";
 import { stageService } from "./stages-service";
 import { updateService } from "./updates-service";
@@ -58,9 +58,9 @@ class ProjectService {
     `;
 
 
-    //Employee sees only projects he is a member of
+    //Admin sees all; manager and employee only projects they are members of
     private accessCondition(user: TokenUser): { sql: string, values: number[] } {
-        if (isPrivileged(user.role)) {
+        if (seesAllProjects(user.role)) {
             return { sql: "1 = 1", values: [] };
         }
         return {
@@ -77,7 +77,7 @@ class ProjectService {
             throw new ResourceNotFoundError(idProject);
         }
 
-        if (isPrivileged(user.role)) return;
+        if (seesAllProjects(user.role)) return;
 
         const sql = `SELECT 1 FROM project_members WHERE id_project = ? AND id_user = ?`;
         const members = await dal.execute(sql, [idProject, user.idUser]) as any[];
@@ -148,10 +148,15 @@ class ProjectService {
     }
 
 
-    //Add Project / Lead (admin + manager)
+    //Add Project / Lead (admin + manager). Non-admin creators are forced into project_members so they can see it.
     public async addProject(project: ProjectDto, user: TokenUser): Promise<ProjectDetailsModel> {
         const kind = enumOrDefault(project.kind, Object.values(ProjectKind), ProjectKind.Project);
         const values = await this.cleanProject({ ...project, kind });
+
+        let members = [...(project.members ?? [])];
+        if (!isAdmin(user.role) && !members.some(m => Number(m.idUser) === Number(user.idUser))) {
+            members.push({ idUser: user.idUser, memberRole: MemberRole.Manager });
+        }
 
         const id = await dal.transaction(async connection => {
 
@@ -168,7 +173,7 @@ class ProjectService {
 
             const idProject = info.insertId!;
 
-            await this.saveMembers(connection, idProject, project.members ?? []);
+            await this.saveMembers(connection, idProject, members);
 
             return idProject;
         });
@@ -280,8 +285,10 @@ class ProjectService {
     }
 
 
-    //Load level of one member (heat map)
-    public async updateMemberLoad(id: number, idUser: number, loadLevel: LoadLevel | null): Promise<void> {
+    //Load level of one member (heat map) — caller must have project access
+    public async updateMemberLoad(id: number, idUser: number, loadLevel: LoadLevel | null, user: TokenUser): Promise<void> {
+        await this.assertAccess(user, id);
+
         const level = loadLevel ? enumOrDefault(loadLevel, Object.values(LoadLevel), LoadLevel.Medium) : null;
 
         const info = await dal.execute(

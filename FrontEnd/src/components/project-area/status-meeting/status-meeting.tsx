@@ -9,7 +9,7 @@ import type { ProjectModel } from "../../models/project-model";
 import { InvoiceStatus, LeadStatus, ProjectKind, ProjectStatus, Urgency, urgencyRank, MemberRole } from "../../models/enum";
 import { useTitle } from "../../utils/UseTitle";
 import { useProjectDrawer } from "../../utils/UseProjectDrawer";
-import { daysSince, dueBucket, fmtDate, isInactive, isPrivileged, isStale, memberNames, relDays, todayISO } from "../../utils/utils";
+import { daysSince, dueBucket, fmtDate, isAdmin, isInactive, isStale, memberNames, relDays, todayISO } from "../../utils/utils";
 import { ClientChip, StageProgress, StatusPill, UrgencyTag } from "../../shared-area/tags/tags";
 
 
@@ -138,7 +138,7 @@ export function StatusMeeting() {
                 {tile(urgent.length, "דחוף / גבוה", urgent.length ? "bad" : "")}
                 {tile(stale.length, "לא עודכנו 14+ ימים", stale.length ? "bad" : "")}
                 {tile(lateTasks.length, "משימות באיחור", lateTasks.length ? "bad" : "", () => navigate("/tasks"))}
-                {isPrivileged(me?.role) && tile(readyToBill.length, "מוכנים לחיוב", "good", () => navigate("/invoices"))}
+                {isAdmin(me?.role) && tile(readyToBill.length, "מוכנים לחיוב", "good", () => navigate("/invoices"))}
                 {tile(openLeads.length, "לידים פתוחים", "", () => navigate("/leads"))}
             </div>
 

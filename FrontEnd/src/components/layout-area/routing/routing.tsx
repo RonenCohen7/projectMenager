@@ -18,7 +18,8 @@ import { HoursList } from "../../project-area/hours-list/hours-list";
 import { Home } from "../../pages-area/home/home";
 
 
-const privileged = [UserRole.Admin, UserRole.Manager];
+const managerPlus = [UserRole.Admin, UserRole.Manager];
+const adminOnly = [UserRole.Admin];
 
 
 export function Routing() {
@@ -38,12 +39,13 @@ export function Routing() {
             <Route path="/plan" element={<AuthGuard><WorkPlan /></AuthGuard>} />
             <Route path="/info" element={<AuthGuard><InfoList /></AuthGuard>} />
 
-            <Route path="/invoices" element={<AuthGuard roles={privileged}><InvoiceList /></AuthGuard>} />
-            <Route path="/clients" element={<AuthGuard roles={privileged}><ClientList /></AuthGuard>} />
-            <Route path="/staff" element={<AuthGuard roles={privileged}><StaffList /></AuthGuard>} />
-            <Route path="/load-map" element={<AuthGuard roles={privileged}><LoadMap /></AuthGuard>} />
+            {/* Clients needed for manager project forms; department-wide boards are admin-only */}
+            <Route path="/clients" element={<AuthGuard roles={managerPlus}><ClientList /></AuthGuard>} />
+            <Route path="/invoices" element={<AuthGuard roles={adminOnly}><InvoiceList /></AuthGuard>} />
+            <Route path="/staff" element={<AuthGuard roles={adminOnly}><StaffList /></AuthGuard>} />
+            <Route path="/load-map" element={<AuthGuard roles={adminOnly}><LoadMap /></AuthGuard>} />
 
-            <Route path="/users" element={<AuthGuard roles={[UserRole.Admin]}><UserList /></AuthGuard>} />
+            <Route path="/users" element={<AuthGuard roles={adminOnly}><UserList /></AuthGuard>} />
 
             <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

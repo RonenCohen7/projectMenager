@@ -19,13 +19,14 @@ import ManageAccountsOutlinedIcon from "@mui/icons-material/ManageAccountsOutlin
 import AccessTimeOutlinedIcon from "@mui/icons-material/AccessTimeOutlined";
 import type { RootState } from "../../redux/store";
 import { InvoiceStatus, UserRole } from "../../models/enum";
-import { isPrivileged, tabOf } from "../../utils/utils";
+import { isAdmin, tabOf } from "../../utils/utils";
 import { BrandLogo } from "../../shared-area/brand/brand";
 
 
 type MenuLink = { to: string, label: string, icon: ReactNode, count?: number, roles?: UserRole[] };
 
-const privileged = [UserRole.Admin, UserRole.Manager];
+const managerPlus = [UserRole.Admin, UserRole.Manager];
+const adminOnly = [UserRole.Admin];
 
 
 export function Menu() {
@@ -54,8 +55,8 @@ export function Menu() {
             title: "ניהול",
             links: [
                 { to: "/hours", label: "ניהול זמנים", icon: <AccessTimeOutlinedIcon /> },
-                { to: "/invoices", label: "חשבוניות", icon: <ReceiptLongOutlinedIcon />, roles: privileged, count: projects.filter(p => p.invoiceStatus === InvoiceStatus.Ready).length },
-                { to: "/clients", label: "לקוחות", icon: <BusinessOutlinedIcon />, roles: privileged },
+                { to: "/invoices", label: "חשבוניות", icon: <ReceiptLongOutlinedIcon />, roles: adminOnly, count: projects.filter(p => p.invoiceStatus === InvoiceStatus.Ready).length },
+                { to: "/clients", label: "לקוחות", icon: <BusinessOutlinedIcon />, roles: managerPlus },
                 { to: "/plan", label: "תוכנית עבודה", icon: <EventNoteOutlinedIcon /> },
                 { to: "/info", label: "מידע חשוב", icon: <InfoOutlinedIcon /> }
             ]
@@ -63,9 +64,9 @@ export function Menu() {
         {
             title: "צוות",
             links: [
-                { to: "/staff", label: "כח אדם", icon: <GroupsOutlinedIcon />, roles: privileged },
-                { to: "/load-map", label: "מפת עומסים", icon: <GridOnOutlinedIcon />, roles: privileged },
-                { to: "/users", label: "משתמשים והרשאות", icon: <ManageAccountsOutlinedIcon />, roles: [UserRole.Admin] }
+                { to: "/staff", label: "כח אדם", icon: <GroupsOutlinedIcon />, roles: adminOnly },
+                { to: "/load-map", label: "מפת עומסים", icon: <GridOnOutlinedIcon />, roles: adminOnly },
+                { to: "/users", label: "משתמשים והרשאות", icon: <ManageAccountsOutlinedIcon />, roles: adminOnly }
             ]
         }
     ];
@@ -76,7 +77,7 @@ export function Menu() {
 
             <NavLink to="/" end className="menu-brand">
                 <strong dir="ltr">MT-Project</strong>
-                <span>{isPrivileged(user?.role) ? "כל הפרויקטים" : "הפרויקטים שלי"}</span>
+                <span>{isAdmin(user?.role) ? "כל הפרויקטים" : "הפרויקטים שלי"}</span>
                 <BrandLogo tone="light" className="menu-logo" />
             </NavLink>
 
