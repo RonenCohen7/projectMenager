@@ -44,8 +44,11 @@ export function TaskList() {
     }
 
 
+    const uid = Number(me?.idUser);
+    const isMine = (t: TaskModel) => [t.idOwner, t.idWithUser, t.idCreatedBy].map(Number).includes(uid);
+
     const matches = (t: TaskModel) =>
-        (!onlyMine || [t.idOwner, t.idWithUser, t.idCreatedBy].includes(me?.idUser ?? -1)) &&
+        (!onlyMine || isMine(t)) &&
         (!search || [t.taskText, t.clientName, t.projectName, t.ownerName, t.withName].join(" ").includes(search));
 
     const open = tasks.filter(t => !t.isDone && matches(t));

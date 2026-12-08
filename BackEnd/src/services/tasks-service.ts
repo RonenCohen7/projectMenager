@@ -55,7 +55,7 @@ class TaskService {
 
 
     //Open tasks + tasks closed in the last 14 days.
-    //Admin: all. Manager/employee: tasks on member projects + general tasks they own/created/with.
+    //Admin: all. Others: member projects OR tasks where they are אחראי/with/creator (even if not a project member).
     public async getTasks(user: TokenUser): Promise<TaskModel[]> {
         let access = "1 = 1";
         const values: number[] = [];
@@ -63,7 +63,7 @@ class TaskService {
         if (!seesAllProjects(user.role)) {
             access = `(
                 EXISTS (SELECT 1 FROM project_members m WHERE m.id_project = t.id_project AND m.id_user = ?)
-                OR (t.id_project IS NULL AND ? IN (t.id_owner, t.id_with_user, t.id_created_by))
+                OR ? IN (t.id_owner, t.id_with_user, t.id_created_by)
             )`;
             values.push(user.idUser, user.idUser);
         }
@@ -175,14 +175,18 @@ class TaskService {
 
 
     private async assertTaskAccess(task: TaskModel, user: TokenUser): Promise<void> {
+        if (seesAllProjects(user.role)) return;
+
+        const uid = Number(user.idUser);
+        // Assignee (אחראי), "with", or creator can act on the task even without project membership
+        if ([task.idOwner, task.idWithUser, task.idCreatedBy].map(Number).includes(uid)) return;
+
         if (task.idProject) {
             await projectService.assertAccess(user, task.idProject);
             return;
         }
-        if (seesAllProjects(user.role)) return;
-        if (![task.idOwner, task.idWithUser, task.idCreatedBy].map(Number).includes(Number(user.idUser))) {
-            throw new ForbiddenError();
-        }
+
+        throw new ForbiddenError();
     }
 
 
