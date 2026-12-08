@@ -63,7 +63,7 @@ export function TaskAdd({ idProject, idWithUser, placeholder }: TaskAddProps) {
     return (
         <form className="card tadd" onSubmit={e => { e.preventDefault(); add(); }}>
 
-            <TextField label={placeholder || "משימה חדשה"} value={form.taskText} onChange={set("taskText")} className="tadd-text" />
+            <TextField size="small" label={placeholder || "משימה חדשה"} value={form.taskText} onChange={set("taskText")} className="tadd-text" autoComplete="off" />
 
             {!idProject && (
                 <TextField select label="פרויקט" value={form.idProject} onChange={set("idProject")} className="tadd-project">

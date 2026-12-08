@@ -1,5 +1,6 @@
 .tadd {
     display: flex;
+    flex-wrap: wrap;
     gap: 10px;
     padding: 14px;
     align-items: center;
@@ -8,19 +9,23 @@
     background: #FAFAFF !important;
 }
 
+/* Controls stay compact; text field owns its own full row so it never collapses in the drawer. */
 .tadd > * {
-    flex: 0 0 130px;
+    flex: 0 1 130px;
+    min-width: 0;
 }
 
 .tadd .tadd-text {
-    flex: 1 1 auto;
+    flex: 1 1 100%;
+    min-width: min(100%, 220px);
 }
 
 .tadd .tadd-project {
-    flex: 0 0 230px;
+    flex: 1 1 230px;
+    min-width: 160px;
 }
 
 .tadd > button {
-    flex: none;
+    flex: 0 0 auto;
     height: 40px;
 }

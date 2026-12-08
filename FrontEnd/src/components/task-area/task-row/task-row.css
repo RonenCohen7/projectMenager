@@ -1,6 +1,6 @@
 .trow {
     display: grid;
-    grid-template-columns: auto 96px minmax(0, 1fr) 140px 150px 36px;
+    grid-template-columns: auto 96px minmax(0, 1fr) 140px 150px auto;
     gap: 12px;
     align-items: center;
     padding: 12px 18px;
@@ -107,4 +107,41 @@
 
 .trow.done {
     background: #FAFBFC;
+}
+
+.trow-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 2px;
+    min-width: 36px;
+}
+
+.trow-edit {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 140px auto;
+    gap: 8px;
+    align-items: center;
+}
+
+.trow-edit-text {
+    min-width: 0;
+}
+
+.trow-edit-actions {
+    display: flex;
+    gap: 10px;
+    white-space: nowrap;
+}
+
+.trow.editing {
+    align-items: start;
+    padding-top: 14px;
+    padding-bottom: 14px;
+}
+
+@media (max-width: 900px) {
+    .trow-edit {
+        grid-template-columns: 1fr;
+    }
 }

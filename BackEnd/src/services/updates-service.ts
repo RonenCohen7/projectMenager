@@ -111,7 +111,7 @@ class UpdateService {
         const current = await this.getOneUpdate(id);
         await projectService.assertAccess(user, current.idProject);
 
-        if (!isPrivileged(user.role) && current.idAuthor !== user.idUser) {
+        if (!isPrivileged(user.role) && Number(current.idAuthor) !== Number(user.idUser)) {
             throw new ForbiddenError("אפשר לערוך רק תיעוד שכתבת");
         }
 

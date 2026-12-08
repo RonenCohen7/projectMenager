@@ -48,7 +48,7 @@ export function ProjectLog({ project }: { project: ProjectDetailsModel }) {
 
             {project.updates.length ? (
                 <ol className="timeline">
-                    {project.updates.map(update => editing !== "new" && editing?.idUpdate === update.idUpdate ? (
+                    {project.updates.map(update => editing !== "new" && Number(editing?.idUpdate) === Number(update.idUpdate) ? (
                         <li key={update.idUpdate} className="entry"><EntryForm project={project} update={update} onDone={() => setEditing(null)} /></li>
                     ) : (
                         <li key={update.idUpdate} className={`entry type-${update.updateType}`}>
@@ -57,7 +57,7 @@ export function ProjectLog({ project }: { project: ProjectDetailsModel }) {
                                 <span className="entry-type">{updateTypeLabel[update.updateType]}</span>
                                 {update.statusAfter && <StatusPill status={update.statusAfter} />}
                                 <span className="grow" />
-                                {(canManage || update.idAuthor === me?.idUser) && <button type="button" className="link entry-act" onClick={() => setEditing(update)}>עריכה</button>}
+                                {(canManage || Number(update.idAuthor) === Number(me?.idUser)) && <button type="button" className="link entry-act" onClick={() => setEditing(update)}>עריכה</button>}
                                 {canManage && <button type="button" className="link entry-act" onClick={() => remove(update)}>מחיקה</button>}
                             </div>
 

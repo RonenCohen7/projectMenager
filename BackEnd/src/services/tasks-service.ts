@@ -164,7 +164,7 @@ class TaskService {
         const current = await this.getOneTask(id);
         await this.assertTaskAccess(current, user);
 
-        if (!isPrivileged(user.role) && current.idCreatedBy !== user.idUser) {
+        if (!isPrivileged(user.role) && Number(current.idCreatedBy) !== Number(user.idUser)) {
             throw new ForbiddenError("אפשר למחוק רק משימה שיצרת");
         }
 
