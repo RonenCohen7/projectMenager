@@ -12,6 +12,10 @@ class AppConfig {
 
     public readonly stagesUrl = this.baseUrl + "stages/";
 
+    public readonly chaptersUrl = this.baseUrl + "chapters/";
+
+    public readonly chapterStagesUrl = this.baseUrl + "chapter-stages/";
+
     public readonly updatesUrl = this.baseUrl + "updates/";
 
     public readonly tasksUrl = this.baseUrl + "tasks/";

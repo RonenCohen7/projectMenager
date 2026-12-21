@@ -27,8 +27,10 @@ certbot-www/
 
 # ==========================
 # Old tracker data (client info) - delivered separately
+# Live dumps must stay local and uncommitted
 # ==========================
 dataBase/02-seed.sql
+dataBase/live-backup-*.sql
 
 # ==========================
 # Logs / OS / IDE

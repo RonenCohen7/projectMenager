@@ -11,6 +11,8 @@ USE project_manager;
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
+DROP TABLE IF EXISTS chapter_stages;
+DROP TABLE IF EXISTS project_chapters;
 DROP TABLE IF EXISTS tasks;
 DROP TABLE IF EXISTS project_updates;
 DROP TABLE IF EXISTS project_stages;
@@ -135,6 +137,48 @@ CREATE TABLE project_stages (
 );
 
 CREATE INDEX idx_stages_project ON project_stages(id_project, sort_order);
+
+-- Optional chapters inside a project. Existing projects with no rows keep the old flow.
+CREATE TABLE project_chapters (
+    id_chapter INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    id_project INT UNSIGNED NOT NULL,
+    chapter_name VARCHAR(200) NOT NULL,
+    sort_order INT NOT NULL DEFAULT 0,
+    id_assignee INT UNSIGNED NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_chapters_project FOREIGN KEY (id_project) REFERENCES projects(id_project) ON DELETE CASCADE,
+    CONSTRAINT fk_chapters_assignee FOREIGN KEY (id_assignee) REFERENCES users(id_user) ON DELETE SET NULL
+);
+
+CREATE INDEX idx_chapters_project ON project_chapters(id_project, sort_order);
+
+-- Fixed pipeline of each chapter, with a deadline per stage
+CREATE TABLE chapter_stages (
+    id_chapter_stage INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    id_chapter INT UNSIGNED NOT NULL,
+    stage_key ENUM(
+        'development',
+        'production',
+        'first_delivery',
+        'fixes_round_1',
+        'fixes_round_2',
+        'completed'
+    ) NOT NULL,
+    stage_name VARCHAR(200) NULL,
+    sort_order INT NOT NULL DEFAULT 0,
+    status ENUM('todo', 'doing', 'done') NOT NULL DEFAULT 'todo',
+    id_assignee INT UNSIGNED NULL,
+    due_date DATE NULL,
+    end_date DATE NULL,
+
+    UNIQUE KEY uq_chapter_stage (id_chapter, stage_key),
+    CONSTRAINT fk_chapter_stages_chapter FOREIGN KEY (id_chapter) REFERENCES project_chapters(id_chapter) ON DELETE CASCADE,
+    CONSTRAINT fk_chapter_stages_assignee FOREIGN KEY (id_assignee) REFERENCES users(id_user) ON DELETE SET NULL
+);
+
+CREATE INDEX idx_chapter_stages_chapter ON chapter_stages(id_chapter, sort_order);
 
 -- Meetings / updates log
 CREATE TABLE project_updates (

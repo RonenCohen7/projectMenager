@@ -1,0 +1,317 @@
+.pchapters {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    direction: rtl;
+    text-align: right;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.pchapters-deadline,
+.pchapters-add,
+.pchapter-head {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.pchapters-deadline {
+    justify-content: space-between;
+    padding: 14px 16px;
+}
+
+.pchapters-deadline p {
+    margin: 4px 0 0;
+}
+
+.pchapters-deadline .date-field,
+.pchapter-head .MuiTextField-root,
+.pchapters-add .grow {
+    min-width: 180px;
+}
+
+.pchapters-add {
+    padding: 12px;
+}
+
+.pchapters-add .grow {
+    flex: 1;
+}
+
+.pchapter {
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.pchapter-head .MuiTextField-root:first-child {
+    flex: 1;
+}
+
+.pchapter-stages {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.pchapter-stage {
+    display: grid;
+    grid-template-columns: 156px 90px 98px minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+    align-items: center;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+    min-width: 0;
+}
+
+.pchapter-stage .MuiFormControl-root,
+.pchapter-stage .date-field {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+}
+
+.pchapter-stage-name {
+    font-weight: 600;
+}
+
+.pchapter-stage.st-doing {
+    background: #F5F7FF;
+    border-color: #C7D2FE;
+}
+
+.pchapter-stage.st-done {
+    background: #F3FBF6;
+}
+
+.pchapter-stage.st-done .pchapter-stage-name {
+    color: var(--muted);
+    text-decoration: line-through;
+}
+
+.pchapters-gantt {
+    padding: 14px 16px 16px;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.pchapters-gantt-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.gantt {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.gantt-axis,
+.gantt-row {
+    display: grid;
+    grid-template-columns: 1.5cm minmax(0, 1fr);
+    gap: 12px;
+    align-items: center;
+}
+
+.gantt-meta-head {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.gantt-scale {
+    position: relative;
+    height: 28px;
+    border-bottom: 1px solid var(--line);
+}
+
+.gantt-cols {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: stretch;
+    margin-inline-end: auto;
+    box-sizing: content-box;
+}
+
+.gantt-date-col {
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-inline-start: 1px solid #E2E8F0;
+    min-height: 28px;
+    padding-inline: 4px;
+}
+
+.gantt-tick {
+    position: static;
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+    white-space: nowrap;
+}
+
+.gantt-col-probe {
+    position: absolute;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.gantt-tooltip {
+    position: fixed;
+    z-index: 40;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #0F1B2A;
+    color: #fff;
+    font-size: 12px;
+    pointer-events: none;
+    white-space: nowrap;
+    box-shadow: 0 8px 20px rgba(15, 27, 42, .2);
+}
+
+.gantt-block {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.gantt-chapter-title {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 2px 2px;
+}
+
+.gantt-scroll-wrap {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.gantt-scroll {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+}
+
+.gantt-scroll::-webkit-scrollbar {
+    display: none;
+}
+
+.gantt-scrollbar {
+    position: relative;
+    height: 12px;
+    margin-top: 8px;
+    border-radius: 99px;
+    background: #E2E8F0;
+    cursor: pointer;
+}
+
+.gantt-scrollbar i {
+    position: absolute;
+    top: 0;
+    height: 12px;
+    border-radius: 99px;
+    background: #64748B;
+}
+
+.gantt-board {
+    min-width: 100%;
+    padding-inline: 8px;
+    box-sizing: border-box;
+}
+
+.gantt-meta {
+    position: sticky;
+    right: 0;
+    z-index: 3;
+    min-width: 0;
+    padding-inline-start: 4px;
+    background: var(--surface, #fff);
+}
+
+.gantt-meta b,
+.gantt-meta span {
+    display: block;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
+.gantt-meta b {
+    font-size: 11px;
+    line-height: 1.25;
+}
+
+.gantt-meta span {
+    color: var(--muted);
+    font-size: 10px;
+    margin-top: 2px;
+}
+
+.gantt-track {
+    position: relative;
+    min-height: 28px;
+    background: #F8FAFC;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.gantt-end {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #DC2626;
+    z-index: 2;
+}
+
+.gantt-bar {
+    position: absolute;
+    top: 6px;
+    height: 16px;
+    border-radius: 99px;
+    background: #4F46E5;
+    z-index: 2;
+}
+
+.gantt-bar.st-doing {
+    background: #0891B2;
+}
+
+.gantt-bar.st-done {
+    background: #1D7A4C;
+}
+
+@media (max-width: 720px) {
+    .pchapters-deadline,
+    .pchapter-head,
+    .pchapters-add {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .pchapter-stage {
+        grid-template-columns: 1fr;
+    }
+}

@@ -7,15 +7,18 @@ import AddIcon from "@mui/icons-material/Add";
 import type { RootState } from "../../redux/store";
 import type { ProjectDetailsModel, StageDto, StageModel } from "../../models/project-model";
 import { stageStatusLabel, StageStatus, stageTemplates, MemberRole } from "../../models/enum";
+import { isPrivileged } from "../../utils/utils";
 import { projectService } from "../../service/projectService";
 import { notificationService } from "../../service/notificationService";
 import { DateField } from "../../shared-area/date-field/date-field";
 
 
-//Work stages inside a project (sub tasks) - every member can update
+//Work stages inside a project. Admin/manager can edit a stage until it is done.
 export function ProjectStages({ project }: { project: ProjectDetailsModel }) {
 
+    const me = useSelector((state: RootState) => state.auth.user);
     const users = useSelector((state: RootState) => state.data.users);
+    const canEdit = isPrivileged(me?.role);
 
     const [newName, setNewName] = useState("");
     const [newGroup, setNewGroup] = useState("");
@@ -68,7 +71,7 @@ export function ProjectStages({ project }: { project: ProjectDetailsModel }) {
 
 
     return (
-        <div className="pstages">
+        <div className="pstages" dir="rtl">
 
             {stages.length > 0 && (
                 <div className="pstages-progress">
@@ -82,26 +85,63 @@ export function ProjectStages({ project }: { project: ProjectDetailsModel }) {
                 <div key={group} className="list pstages-group">
                     {group && <div className="pstages-group-title">{group}</div>}
 
-                    {stages.filter(s => (s.stageGroup || "") === group).map(stage => (
-                        <div key={stage.idStage} className={`pstage st-${stage.status}`}>
-                            <TextField select value={stage.status} onChange={e => update(stage, { status: e.target.value as StageStatus })} className="pstage-status">
-                                {Object.values(StageStatus).map(s => <MenuItem key={s} value={s}>{stageStatusLabel[s]}</MenuItem>)}
-                            </TextField>
+                    {stages.filter(s => (s.stageGroup || "") === group).map(stage => {
+                        const locked = stage.status === StageStatus.Done;
+                        const editable = canEdit && !locked;
 
-                            <span className="pstage-name">{stage.stageName}</span>
+                        return (
+                            <div key={stage.idStage} className={`pstage st-${stage.status}${locked ? " is-locked" : ""}`}>
+                                <TextField
+                                    select
+                                    value={stage.status}
+                                    disabled={!editable}
+                                    onChange={e => update(stage, { status: e.target.value as StageStatus })}
+                                    className="pstage-status"
+                                >
+                                    {Object.values(StageStatus).map(s => <MenuItem key={s} value={s}>{stageStatusLabel[s]}</MenuItem>)}
+                                </TextField>
 
-                            <TextField select label="אחראי/ת" value={stage.idOwner ?? ""} onChange={e => update(stage, { idOwner: e.target.value === "" ? null : Number(e.target.value) })} className="pstage-owner">
-                                <MenuItem value="">—</MenuItem>
-                                {owners.map(u => <MenuItem key={u.idUser} value={u.idUser}>{u.firstName}</MenuItem>)}
-                            </TextField>
+                                {editable ? (
+                                    <TextField
+                                        defaultValue={stage.stageName}
+                                        className="pstage-name-field"
+                                        onBlur={e => {
+                                            const name = e.target.value.trim();
+                                            if (name && name !== stage.stageName) update(stage, { stageName: name });
+                                        }}
+                                    />
+                                ) : (
+                                    <span className="pstage-name">{stage.stageName}</span>
+                                )}
 
-                            <DateField label="תאריך יעד" value={stage.dueDate} onChange={v => update(stage, { dueDate: v })} className="pstage-due" />
+                                <TextField
+                                    select
+                                    label="אחראי/ת"
+                                    value={stage.idOwner ?? ""}
+                                    disabled={!editable}
+                                    onChange={e => update(stage, { idOwner: e.target.value === "" ? null : Number(e.target.value) })}
+                                    className="pstage-owner"
+                                >
+                                    <MenuItem value="">—</MenuItem>
+                                    {owners.map(u => <MenuItem key={u.idUser} value={u.idUser}>{u.firstName}</MenuItem>)}
+                                </TextField>
 
-                            <Tooltip title="מחיקת שלב">
-                                <IconButton size="small" onClick={() => remove(stage)}><DeleteOutlineIcon fontSize="small" /></IconButton>
-                            </Tooltip>
-                        </div>
-                    ))}
+                                <DateField
+                                    label="תאריך יעד"
+                                    value={stage.dueDate}
+                                    disabled={!editable}
+                                    onChange={v => update(stage, { dueDate: v })}
+                                    className="pstage-due"
+                                />
+
+                                {editable && (
+                                    <Tooltip title="מחיקת שלב">
+                                        <IconButton size="small" onClick={() => remove(stage)}><DeleteOutlineIcon fontSize="small" /></IconButton>
+                                    </Tooltip>
+                                )}
+                            </div>
+                        );
+                    })}
                 </div>
             ))}
 
@@ -109,21 +149,25 @@ export function ProjectStages({ project }: { project: ProjectDetailsModel }) {
                 <div className="list"><div className="empty"><strong>עדיין אין שלבי עבודה</strong>מוסיפים שלב בודד, או תבנית מוכנה של לומדה / סרטון / מערכי שיעור.</div></div>
             )}
 
-            <div className="card pstages-add">
-                <TextField label="שלב חדש" value={newName} onChange={e => setNewName(e.target.value)} className="grow" />
-                <TextField label="קבוצה (לא חובה)" value={newGroup} onChange={e => setNewGroup(e.target.value)} className="pstages-groupin" />
-                <Button variant="contained" startIcon={<AddIcon />} disabled={!newName.trim()}
-                    onClick={() => add([{ stageName: newName, stageGroup: newGroup || null, idOwner: defaultOwner }], "השלב נוסף")}>
-                    הוספה
-                </Button>
-            </div>
+            {canEdit && (
+                <>
+                    <div className="card pstages-add">
+                        <TextField label="שלב חדש" value={newName} onChange={e => setNewName(e.target.value)} className="grow" />
+                        <TextField label="קבוצה (לא חובה)" value={newGroup} onChange={e => setNewGroup(e.target.value)} className="pstages-groupin" />
+                        <Button variant="contained" startIcon={<AddIcon />} disabled={!newName.trim()}
+                            onClick={() => add([{ stageName: newName, stageGroup: newGroup || null, idOwner: defaultOwner }], "השלב נוסף")}>
+                            הוספה
+                        </Button>
+                    </div>
 
-            <div className="pstages-templates">
-                <span className="note">הוספת תבנית:</span>
-                {Object.keys(stageTemplates).map(name => (
-                    <Button key={name} size="small" variant="outlined" onClick={() => addTemplate(name)}>{name}</Button>
-                ))}
-            </div>
+                    <div className="pstages-templates">
+                        <span className="note">הוספת תבנית:</span>
+                        {Object.keys(stageTemplates).map(name => (
+                            <Button key={name} size="small" variant="outlined" onClick={() => addTemplate(name)}>{name}</Button>
+                        ))}
+                    </div>
+                </>
+            )}
 
         </div>
     );

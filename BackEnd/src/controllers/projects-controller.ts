@@ -1,8 +1,9 @@
 import express, { NextFunction, Request, Response } from "express";
-import { ProjectDto, StageDto } from "../models/project-model";
+import { ChapterDto, ChapterStageDto, ProjectDto, StageDto } from "../models/project-model";
 import { UpdateDto } from "../models/update-model";
 import { projectService } from "../services/projects-service";
 import { stageService } from "../services/stages-service";
+import { chapterService } from "../services/chapters-service";
 import { updateService } from "../services/updates-service";
 import { allowRoles } from "../middleware/role-middleware";
 import { verifyToken } from "../middleware/verify-token";
@@ -33,6 +34,12 @@ class ProjectController {
         this.router.post("/api/projects/:id/stages", verifyToken, this.addStages);
         this.router.put("/api/stages/:id", verifyToken, this.updateStage);
         this.router.delete("/api/stages/:id", verifyToken, this.deleteStage);
+
+        this.router.post("/api/projects/:id/chapters", verifyToken, allowRoles(UserRole.Admin, UserRole.Manager), this.addChapter);
+        this.router.put("/api/chapters/:id", verifyToken, this.updateChapter);
+        this.router.delete("/api/chapters/:id", verifyToken, allowRoles(UserRole.Admin, UserRole.Manager), this.deleteChapter);
+        this.router.put("/api/chapter-stages/:id", verifyToken, this.updateChapterStage);
+        this.router.patch("/api/projects/:id/end-date", verifyToken, allowRoles(UserRole.Admin, UserRole.Manager), this.updateProjectEndDate);
 
         this.router.get("/api/updates", verifyToken, this.getAllUpdates);
         this.router.post("/api/projects/:id/updates", verifyToken, this.addUpdate);
@@ -219,6 +226,81 @@ class ProjectController {
             const id = Number(request.params.id);
 
             await stageService.deleteStage(id, request.user!);
+
+            response.sendStatus(204);
+
+        } catch (err: any) {
+            next(err)
+        }
+    }
+
+
+    //Add a chapter with the six default stages
+    private async addChapter(request: Request, response: Response, next: NextFunction): Promise<void> {
+        try {
+            const id = Number(request.params.id);
+
+            const chapters = await chapterService.addChapter(id, request.body as ChapterDto, request.user!);
+
+            response.status(201).json(chapters);
+
+        } catch (err: any) {
+            next(err)
+        }
+    }
+
+
+    //Rename / assign a chapter
+    private async updateChapter(request: Request, response: Response, next: NextFunction): Promise<void> {
+        try {
+            const id = Number(request.params.id);
+
+            const chapter = await chapterService.updateChapter(id, request.body as ChapterDto, request.user!);
+
+            response.json(chapter);
+
+        } catch (err: any) {
+            next(err)
+        }
+    }
+
+
+    //Delete a chapter
+    private async deleteChapter(request: Request, response: Response, next: NextFunction): Promise<void> {
+        try {
+            const id = Number(request.params.id);
+
+            await chapterService.deleteChapter(id, request.user!);
+
+            response.sendStatus(204);
+
+        } catch (err: any) {
+            next(err)
+        }
+    }
+
+
+    //Update one chapter stage status / deadline
+    private async updateChapterStage(request: Request, response: Response, next: NextFunction): Promise<void> {
+        try {
+            const id = Number(request.params.id);
+
+            const stage = await chapterService.updateChapterStage(id, request.body as ChapterStageDto, request.user!);
+
+            response.json(stage);
+
+        } catch (err: any) {
+            next(err)
+        }
+    }
+
+
+    //Final project deadline used by the Gantt
+    private async updateProjectEndDate(request: Request, response: Response, next: NextFunction): Promise<void> {
+        try {
+            const id = Number(request.params.id);
+
+            await chapterService.updateProjectEndDate(id, request.body?.endDate, request.user!);
 
             response.sendStatus(204);
 

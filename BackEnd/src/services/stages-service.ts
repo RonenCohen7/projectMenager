@@ -2,9 +2,10 @@ import { OkPacketParams } from "mysql2";
 import { dal } from "../utils/dal";
 import { StageDto, StageModel } from "../models/project-model";
 import { TokenUser } from "../models/user-model";
-import { ResourceNotFoundError, ValidationError } from "../models/client-errors";
+import { ForbiddenError, ResourceNotFoundError, ValidationError } from "../models/client-errors";
 import { cleanOrNull, dateOrNull, enumOrDefault, numberOrNull, sanitizeText } from "../utils/sanitize";
 import { StageStatus } from "../enum/enum";
+import { isPrivileged } from "../middleware/role-middleware";
 import { projectService } from "./projects-service";
 
 
@@ -39,6 +40,7 @@ class StageService {
     //Add stages (one stage or a whole template) at the end of the list
     public async addStages(idProject: number, stages: StageDto[], user: TokenUser): Promise<StageModel[]> {
         await projectService.assertAccess(user, idProject);
+        this.assertCanEdit(user);
 
         const clean = stages.map(stage => ({ ...stage, stageName: sanitizeText(stage.stageName) })).filter(stage => stage.stageName);
         if (!clean.length) throw new ValidationError("יש למלא שם שלב");
@@ -76,6 +78,11 @@ class StageService {
     public async updateStage(id: number, stage: StageDto, user: TokenUser): Promise<StageModel> {
         const current = await this.getOneStage(id);
         await projectService.assertAccess(user, current.idProject);
+        this.assertCanEdit(user);
+
+        if (current.status === StageStatus.Done) {
+            throw new ForbiddenError("שלב שהושלם נעול לעריכה");
+        }
 
         const merged = { ...current, ...stage };
         const stageName = sanitizeText(merged.stageName);
@@ -115,8 +122,20 @@ class StageService {
     public async deleteStage(id: number, user: TokenUser): Promise<void> {
         const current = await this.getOneStage(id);
         await projectService.assertAccess(user, current.idProject);
+        this.assertCanEdit(user);
+
+        if (current.status === StageStatus.Done) {
+            throw new ForbiddenError("שלב שהושלם נעול לעריכה");
+        }
 
         await dal.execute(`DELETE FROM project_stages WHERE id_stage = ?`, [id]) as OkPacketParams;
+    }
+
+
+    private assertCanEdit(user: TokenUser): void {
+        if (!isPrivileged(user.role)) {
+            throw new ForbiddenError("רק מנהל/ת או אדמין יכולים לערוך שלבי עבודה");
+        }
     }
 
 

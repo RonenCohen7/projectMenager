@@ -9,6 +9,7 @@ import { InvoiceStatus, LeadStatus, LoadLevel, MemberRole, ProjectKind, ProjectP
 import { isAdmin, seesAllProjects } from "../middleware/role-middleware";
 import { clientService } from "./clients-service";
 import { stageService } from "./stages-service";
+import { chapterService } from "./chapters-service";
 import { updateService } from "./updates-service";
 import { taskService } from "./tasks-service";
 
@@ -115,6 +116,7 @@ class ProjectService {
 
         project.members = await this.getMembers([id]);
         project.stages = await stageService.getProjectStages(id);
+        project.chapters = await chapterService.getProjectChapters(id);
         project.updates = await updateService.getProjectUpdates(id);
         project.tasks = await taskService.getProjectTasks(id);
 
@@ -349,6 +351,23 @@ class ProjectService {
         const [currentRows] = await connection.query(
             `SELECT id_user AS idUser, load_level AS loadLevel FROM project_members WHERE id_project = ?`, [idProject]
         ) as [{ idUser: number, loadLevel: LoadLevel | null }[], any];
+
+        //Chapter and stage assignees must keep seeing the project even if they were omitted from the form
+        const [assigneeRows] = await connection.query(
+            `SELECT DISTINCT id_assignee AS idUser FROM project_chapters WHERE id_project = ? AND id_assignee IS NOT NULL
+             UNION
+             SELECT DISTINCT s.id_assignee AS idUser
+             FROM chapter_stages s
+             JOIN project_chapters c ON c.id_chapter = s.id_chapter
+             WHERE c.id_project = ? AND s.id_assignee IS NOT NULL`,
+            [idProject, idProject]
+        ) as [{ idUser: number }[], any];
+
+        for (const row of assigneeRows) {
+            if (!unique.has(row.idUser)) {
+                unique.set(row.idUser, { idUser: row.idUser, memberRole: MemberRole.Team });
+            }
+        }
 
         await connection.query(`DELETE FROM project_members WHERE id_project = ?`, [idProject]);
 

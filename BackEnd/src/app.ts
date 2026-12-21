@@ -21,6 +21,7 @@ import { settingsController } from "./controllers/settings-controller";
 import { liveController } from "./controllers/live-controller";
 import { liveService } from "./services/live-service";
 import { userService } from "./services/users-service";
+import { chapterService } from "./services/chapters-service";
 
 
 
@@ -91,6 +92,7 @@ class App {
             app.use(errorMiddleware.catchAll);
 
             await userService.ensureSchema();
+            await chapterService.ensureSchema();
             await userService.ensureAdmin();
 
             app.listen(appConfig.port, () => {

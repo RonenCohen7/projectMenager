@@ -1,4 +1,4 @@
-import { InvoiceStatus, LoadLevel, MemberRole, ProjectKind, ProjectPhase, StageStatus, Urgency } from "../enum/enum";
+import { ChapterStageKey, ChapterStageStatus, InvoiceStatus, LoadLevel, MemberRole, ProjectKind, ProjectPhase, StageStatus, Urgency } from "../enum/enum";
 import { TaskModel } from "./task-model";
 import { UpdateModel } from "./update-model";
 
@@ -39,6 +39,7 @@ export class ProjectModel {
 
 export class ProjectDetailsModel extends ProjectModel {
     stages!: StageModel[];
+    chapters!: ChapterModel[];
     updates!: UpdateModel[];
     tasks!: TaskModel[];
 }
@@ -100,5 +101,42 @@ export class StageDto {
     status?: StageStatus;
     hours?: number | null;
     dueDate?: string | null;
+    sortOrder?: number | null;
+}
+
+export class ChapterStageModel {
+    idChapterStage!: number;
+    idChapter!: number;
+    stageKey!: ChapterStageKey;
+    stageName!: string | null;
+    sortOrder!: number;
+    status!: ChapterStageStatus;
+    idAssignee!: number | null;
+    assigneeName!: string | null;
+    dueDate!: string | null;
+    endDate!: string | null;
+}
+
+export class ChapterStageDto {
+    stageName?: string | null;
+    status?: ChapterStageStatus;
+    idAssignee?: number | null;
+    dueDate?: string | null;
+    endDate?: string | null;
+}
+
+export class ChapterModel {
+    idChapter!: number;
+    idProject!: number;
+    chapterName!: string;
+    sortOrder!: number;
+    idAssignee!: number | null;
+    assigneeName!: string | null;
+    stages!: ChapterStageModel[];
+}
+
+export class ChapterDto {
+    chapterName?: string;
+    idAssignee?: number | null;
     sortOrder?: number | null;
 }

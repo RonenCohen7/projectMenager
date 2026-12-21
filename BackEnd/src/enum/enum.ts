@@ -88,6 +88,42 @@ export enum StageStatus {
 }
 
 
+export enum ChapterStageKey {
+    Development = "development",
+    Production = "production",
+    FirstDelivery = "first_delivery",
+    FixesRound1 = "fixes_round_1",
+    FixesRound2 = "fixes_round_2",
+    Completed = "completed"
+}
+
+
+export enum ChapterStageStatus {
+    Todo = "todo",
+    Doing = "doing",
+    Done = "done"
+}
+
+
+export const CHAPTER_STAGE_KEYS: ChapterStageKey[] = [
+    ChapterStageKey.Development,
+    ChapterStageKey.Production,
+    ChapterStageKey.FirstDelivery,
+    ChapterStageKey.FixesRound1,
+    ChapterStageKey.FixesRound2,
+    ChapterStageKey.Completed
+];
+
+export const CHAPTER_STAGE_LABELS: Record<ChapterStageKey, string> = {
+    [ChapterStageKey.Development]: "פיתוח",
+    [ChapterStageKey.Production]: "הפקה",
+    [ChapterStageKey.FirstDelivery]: "מסירה ראשונה",
+    [ChapterStageKey.FixesRound1]: "תיקונים סבב ראשון",
+    [ChapterStageKey.FixesRound2]: "תיקונים סבב שני",
+    [ChapterStageKey.Completed]: "הסתיים"
+};
+
+
 export enum UpdateType {
     ClientMeeting = "client_meeting",
     InternalMeeting = "internal_meeting",

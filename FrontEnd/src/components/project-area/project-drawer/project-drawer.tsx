@@ -13,13 +13,14 @@ import { notificationService } from "../../service/notificationService";
 import { StatusPill, UrgencyTag } from "../../shared-area/tags/tags";
 import { ProjectForm } from "../project-form/project-form";
 import { ProjectStages } from "../project-stages/project-stages";
+import { ProjectChapters } from "../project-chapters/project-chapters";
 import { ProjectLog } from "../project-log/project-log";
 import { ProjectOutlook } from "../project-outlook/project-outlook";
 import { TaskRow } from "../../task-area/task-row/task-row";
 import { TaskAdd } from "../../task-area/task-add/task-add";
 
 
-type DrawerTab = "log" | "details" | "stages" | "tasks" | "outlook";
+type DrawerTab = "log" | "details" | "stages" | "chapters" | "tasks" | "outlook";
 
 
 //Side panel of one project: details, work stages, meeting log, tasks, Outlook
@@ -65,7 +66,7 @@ export function ProjectDrawer() {
 
 
     return (
-        <Drawer anchor="right" open={isOpen} onClose={closeProject} slotProps={{ paper: { className: "pdrawer" } }}>
+        <Drawer anchor="left" open={isOpen} onClose={closeProject} slotProps={{ paper: { className: "pdrawer" } }}>
 
             <div className="pdrawer-head" style={{ ["--dcol" as string]: project ? `hsl(${hueOf(project.idClient)} 62% 34%)` : "var(--accent)" }}>
                 <div className="pdrawer-title">
@@ -86,6 +87,7 @@ export function ProjectDrawer() {
                     <Tab value="log" label={`תיעוד פגישות · ${project.updates.length}`} />
                     <Tab value="tasks" label={`משימות · ${openTasks.filter(t => !t.isDone).length}`} />
                     {!isLead && <Tab value="stages" label={`שלבי עבודה${project.stages.length ? ` · ${project.stages.filter(s => s.status === "done").length}/${project.stages.length}` : ""}`} />}
+                    {!isLead && <Tab value="chapters" label={`פרקים וגאנט${(project.chapters ?? []).length ? ` · ${project.chapters.length}` : ""}`} />}
                     <Tab value="details" label={`פרטי ה${isLead ? "ליד" : "פרויקט"}`} />
                     <Tab value="outlook" label="שליחה ב-Outlook" />
                 </Tabs>
@@ -101,6 +103,8 @@ export function ProjectDrawer() {
                 {project && tab === "details" && <ProjectForm project={project} kind={project.kind} onSaved={reload} />}
 
                 {project && tab === "stages" && <ProjectStages project={project} />}
+
+                {project && tab === "chapters" && <ProjectChapters project={project} />}
 
                 {project && tab === "log" && <ProjectLog project={project} />}
 

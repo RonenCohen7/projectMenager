@@ -77,6 +77,21 @@ export enum StageStatus {
     Done = "done"
 }
 
+export enum ChapterStageKey {
+    Development = "development",
+    Production = "production",
+    FirstDelivery = "first_delivery",
+    FixesRound1 = "fixes_round_1",
+    FixesRound2 = "fixes_round_2",
+    Completed = "completed"
+}
+
+export enum ChapterStageStatus {
+    Todo = "todo",
+    Doing = "doing",
+    Done = "done"
+}
+
 export enum UpdateType {
     ClientMeeting = "client_meeting",
     InternalMeeting = "internal_meeting",
@@ -199,6 +214,21 @@ export const stageStatusLabel: Record<StageStatus, string> = {
     todo: "לביצוע",
     doing: "בעבודה",
     review: "בבדיקה",
+    done: "הושלם"
+};
+
+export const chapterStageLabel: Record<ChapterStageKey, string> = {
+    development: "פיתוח",
+    production: "הפקה",
+    first_delivery: "מסירה ראשונה",
+    fixes_round_1: "תיקונים סבב ראשון",
+    fixes_round_2: "תיקונים סבב שני",
+    completed: "הסתיים"
+};
+
+export const chapterStageStatusLabel: Record<ChapterStageStatus, string> = {
+    todo: "לביצוע",
+    doing: "בעבודה",
     done: "הושלם"
 };
 

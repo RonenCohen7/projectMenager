@@ -18,6 +18,8 @@ interface LiveClient {
 const resourceOfPath: Record<string, string> = {
     projects: "projects",
     stages: "projects",
+    chapters: "projects",
+    "chapter-stages": "projects",
     updates: "projects",
     tasks: "tasks",
     users: "users",

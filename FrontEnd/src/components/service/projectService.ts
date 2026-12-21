@@ -1,5 +1,5 @@
 import axios from "axios";
-import type { ProjectDetailsModel, ProjectDto, ProjectModel, StageDto, StageModel } from "../models/project-model";
+import type { ChapterDto, ChapterModel, ChapterStageDto, ChapterStageModel, ProjectDetailsModel, ProjectDto, ProjectModel, StageDto, StageModel } from "../models/project-model";
 import type { UpdateDto, UpdateModel } from "../models/update-model";
 import type { InvoiceStatus, LoadLevel } from "../models/enum";
 import { appConfig } from "../utils/app-config";
@@ -94,6 +94,35 @@ class ProjectService {
 
     public async deleteStage(id: number): Promise<void> {
         await axios.delete(appConfig.stagesUrl + id);
+        await this.getAllProjects();
+    }
+
+    //Chapters + Gantt
+    public async addChapter(id: number, chapter: ChapterDto): Promise<ChapterModel[]> {
+        const response = await axios.post<ChapterModel[]>(appConfig.projectsUrl + id + "/chapters", chapter);
+        await this.getAllProjects();
+        return response.data;
+    }
+
+    public async updateChapter(id: number, chapter: ChapterDto): Promise<ChapterModel> {
+        const response = await axios.put<ChapterModel>(appConfig.chaptersUrl + id, chapter);
+        await this.getAllProjects();
+        return response.data;
+    }
+
+    public async deleteChapter(id: number): Promise<void> {
+        await axios.delete(appConfig.chaptersUrl + id);
+        await this.getAllProjects();
+    }
+
+    public async updateChapterStage(id: number, stage: ChapterStageDto): Promise<ChapterStageModel> {
+        const response = await axios.put<ChapterStageModel>(appConfig.chapterStagesUrl + id, stage);
+        await this.getAllProjects();
+        return response.data;
+    }
+
+    public async updateProjectEndDate(id: number, endDate: string | null): Promise<void> {
+        await axios.patch(appConfig.projectsUrl + id + "/end-date", { endDate });
         await this.getAllProjects();
     }
 

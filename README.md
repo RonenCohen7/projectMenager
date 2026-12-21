@@ -8,7 +8,7 @@
 | תיקייה | תוכן |
 |---|---|
 | `BackEnd` | Node.js + Express + TypeScript. `src/` → `controllers`, `services`, `models`, `enum`, `middleware`, `utils`, `app.ts` |
-| `dataBase` | MySQL. `01-init.sql` – טבלאות, `02-seed.sql` – הנתונים מהמערכת הקודמת (לא נשמר בגיט) |
+| `dataBase` | MySQL. `01-init.sql` – טבלאות, `02-seed.sql` – הנתונים מהמערכת הקודמת (לא נשמר בגיט), `04-chapters.sql` – מיגרציה תוספתית לפרקים, `05-chapter-stage-names.sql` – שם ניתן לעריכה לכל שלב בפרק, `06-chapter-stage-end-date.sql` – תאריך סיום לכל שלב בפרק, `07-chapter-stage-assignee.sql` – עובד/ת לכל שלב בפרק (לא מוחקת נתונים קיימים) |
 | `FrontEnd` | React + TypeScript + MUI (Vite). `src/components/` → אזורים (`project-area`, `user-area`, `customer-area`…), `models`, `service`, `redux`, `utils` |
 
 ## הרשאות
