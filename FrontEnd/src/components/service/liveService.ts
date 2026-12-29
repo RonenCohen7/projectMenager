@@ -1,6 +1,5 @@
 import { appConfig } from "../utils/app-config";
 import { store } from "../redux/store";
-import { logout } from "../redux/auth-slice";
 import { isAdmin, isPrivileged } from "../utils/utils";
 import { authService } from "./authService";
 import { projectService } from "./projectService";
@@ -11,12 +10,13 @@ import { planService } from "./planService";
 import { infoService } from "./infoService";
 import { hiringService } from "./hiringService";
 import { settingsService } from "./settingsService";
+import { inboxService } from "./inboxService";
 
 
 //Id of this browser tab - sent with every request, so the tab ignores the echo of its own changes
 export const clientId = Math.random().toString(36).slice(2) + Date.now().toString(36); //randomUUID needs https
 
-type Resource = "projects" | "tasks" | "users" | "clients" | "plan" | "info" | "hiring" | "settings";
+type Resource = "projects" | "tasks" | "users" | "clients" | "plan" | "info" | "hiring" | "settings" | "notifications";
 
 
 //Live updates: listens to the server (Server-Sent Events) and reloads into the store
@@ -59,7 +59,7 @@ class LiveService {
                 signal: controller.signal
             });
 
-            if (response.status === 401) { store.dispatch(logout()); return; } //session ended
+            if (response.status === 401 && !(await authService.confirmSession())) return; //session really ended
             if (!response.ok || !response.body) throw new Error("live " + response.status);
 
             this.retryMs = 1000;
@@ -120,7 +120,7 @@ class LiveService {
 
 
     private reloadAll(): void {
-        this.reload(["projects", "tasks", "users", "clients", "plan", "info", "hiring", "settings"]);
+        this.reload(["projects", "tasks", "users", "clients", "plan", "info", "hiring", "settings", "notifications"]);
     }
 
 
@@ -129,7 +129,6 @@ class LiveService {
 
         const data = store.getState().data;
         const role = store.getState().auth.user?.role;
-        const privileged = isPrivileged(role);
         const admin = isAdmin(role);
         const has = (r: Resource) => resources.includes(r);
         const jobs: Promise<unknown>[] = [];
@@ -140,16 +139,17 @@ class LiveService {
         if (has("projects") || has("tasks") || has("users")) {
             jobs.push(taskService.getTasks());
         }
+        if (has("notifications") || (has("tasks") && inboxService.getItems().length)) jobs.push(inboxService.load());
         if (has("users")) {
             jobs.push(userService.getAllUsers(), authService.refreshMe()); //my role / projects may have changed
         }
-        if ((has("clients") || has("projects")) && data.clients !== null && privileged) {
+        if ((has("clients") || has("projects")) && data.clients !== null && isPrivileged(role)) {
             jobs.push(clientService.getAllClients());
         }
-        if (has("plan") && data.plan !== null) jobs.push(planService.getAll());
-        if (has("info") && data.info !== null) jobs.push(infoService.getAll());
+        if (has("plan") && data.plan !== null && admin) jobs.push(planService.getAll());
+        if (has("info") && data.info !== null && admin) jobs.push(infoService.getAll());
         if (has("hiring") && data.hiring !== null && admin) jobs.push(hiringService.getAll());
-        if (has("settings") && data.heat !== null && privileged) jobs.push(settingsService.getHeat());
+        if (has("settings") && data.heat !== null && isPrivileged(role)) jobs.push(settingsService.getHeat());
 
         Promise.allSettled(jobs);
     }

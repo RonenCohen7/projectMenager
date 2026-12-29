@@ -139,7 +139,7 @@ export function StatusMeeting() {
                 {tile(stale.length, "לא עודכנו 14+ ימים", stale.length ? "bad" : "")}
                 {tile(lateTasks.length, "משימות באיחור", lateTasks.length ? "bad" : "", () => navigate("/tasks"))}
                 {isAdmin(me?.role) && tile(readyToBill.length, "מוכנים לחיוב", "good", () => navigate("/invoices"))}
-                {tile(openLeads.length, "לידים פתוחים", "", () => navigate("/leads"))}
+                {isAdmin(me?.role) && tile(openLeads.length, "לידים פתוחים", "", () => navigate("/leads"))}
             </div>
 
             {attention.length > 0 && (

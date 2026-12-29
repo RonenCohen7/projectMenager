@@ -4,13 +4,41 @@ import { TaskDto, TaskModel } from "../models/task-model";
 import { TokenUser } from "../models/user-model";
 import { ForbiddenError, ResourceNotFoundError, ValidationError } from "../models/client-errors";
 import { dateOrNull, enumOrDefault, numberOrNull, sanitizeText } from "../utils/sanitize";
-import { Priority, UpdateType } from "../enum/enum";
+import { addColumnIfMissing } from "../utils/schema";
+import { EXTERNAL_OWNER_LABELS, ExternalOwner, Priority, UpdateType, UserRole } from "../enum/enum";
+import { notificationService } from "./notifications-service";
 import { isPrivileged, seesAllProjects } from "../middleware/role-middleware";
 import { projectService } from "./projects-service";
 import { updateService } from "./updates-service";
 
 
+//Which tasks a user may see (alias t = tasks). Used by every path that returns tasks.
+//admin: all. manager: tasks in assigned projects + own tasks. employee: only tasks assigned to them.
+export function taskAccess(user: TokenUser): { sql: string, values: number[] } {
+    if (seesAllProjects(user.role)) return { sql: "1 = 1", values: [] };
+    if (user.role === UserRole.Manager) {
+        return {
+            sql: `(
+                EXISTS (SELECT 1 FROM project_members m WHERE m.id_project = t.id_project AND m.id_user = ?)
+                OR ? IN (t.id_owner, t.id_with_user, t.id_created_by)
+            )`,
+            values: [user.idUser, user.idUser]
+        };
+    }
+    return { sql: "t.id_owner = ?", values: [user.idUser] };
+}
+
+
+const ownerCase = Object.values(ExternalOwner).map(key => `WHEN '${key}' THEN '${EXTERNAL_OWNER_LABELS[key]}'`).join(" ");
+
+
 class TaskService {
+
+    public async ensureSchema(): Promise<void> {
+        await addColumnIfMissing("tasks", "external_owner", "VARCHAR(30) NULL AFTER id_owner");
+        await notificationService.ensureSchema();
+    }
+
 
     private readonly selectSql = `
         SELECT
@@ -21,7 +49,8 @@ class TaskService {
             t.id_update AS idUpdate,
             t.task_text AS taskText,
             t.id_owner AS idOwner,
-            o.first_name AS ownerName,
+            COALESCE(o.first_name, CASE t.external_owner ${ownerCase} END) AS ownerName,
+            t.external_owner AS externalOwner,
             t.id_with_user AS idWithUser,
             w.first_name AS withName,
             t.with_client AS withClient,
@@ -48,25 +77,16 @@ class TaskService {
 
 
     //Tasks of one project
-    public async getProjectTasks(idProject: number): Promise<TaskModel[]> {
-        const sql = `${this.selectSql} WHERE t.id_project = ? ORDER BY t.is_done, t.created_at DESC`;
-        return await dal.execute(sql, [idProject]) as TaskModel[];
+    public async getProjectTasks(idProject: number, user: TokenUser): Promise<TaskModel[]> {
+        const access = taskAccess(user);
+        const sql = `${this.selectSql} WHERE t.id_project = ? AND ${access.sql} ORDER BY t.is_done, t.created_at DESC`;
+        return await dal.execute(sql, [idProject, ...access.values]) as TaskModel[];
     }
 
 
     //Open tasks + tasks closed in the last 14 days.
-    //Admin: all. Others: member projects OR tasks where they are אחראי/with/creator (even if not a project member).
     public async getTasks(user: TokenUser): Promise<TaskModel[]> {
-        let access = "1 = 1";
-        const values: number[] = [];
-
-        if (!seesAllProjects(user.role)) {
-            access = `(
-                EXISTS (SELECT 1 FROM project_members m WHERE m.id_project = t.id_project AND m.id_user = ?)
-                OR ? IN (t.id_owner, t.id_with_user, t.id_created_by)
-            )`;
-            values.push(user.idUser, user.idUser);
-        }
+        const { sql: access, values } = taskAccess(user);
 
         const sql = `
             ${this.selectSql}
@@ -89,17 +109,19 @@ class TaskService {
         }
 
         const sql = `
-            INSERT INTO tasks (id_project, task_text, id_owner, id_with_user, with_client, priority, due_date, id_created_by)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO tasks (id_project, task_text, id_owner, external_owner, id_with_user, with_client, priority, due_date, id_created_by)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         `;
 
         const info = await dal.execute(sql, [
-            clean.idProject, clean.taskText, clean.idOwner, clean.idWithUser, clean.withClient, clean.priority, clean.dueDate, user.idUser
+            clean.idProject, clean.taskText, clean.idOwner, clean.externalOwner, clean.idWithUser, clean.withClient, clean.priority, clean.dueDate, user.idUser
         ]) as OkPacketParams;
 
         if (clean.idProject) await projectService.touch(clean.idProject);
 
-        return await this.getOneTask(info.insertId!);
+        const added = await this.getOneTask(info.insertId!);
+        await notificationService.notifyTaskAssigned(added, user);
+        return added;
     }
 
 
@@ -110,7 +132,12 @@ class TaskService {
         await this.assertTaskAccess(current, user);
         this.assertTaskEdit(current, user);
 
-        const clean = this.cleanTask({ ...current, ...task });
+        const merged: TaskDto = { ...current, ...task };
+        //A user owner and an external owner exclude each other
+        if (task.externalOwner) merged.idOwner = null;
+        else if (task.idOwner !== undefined) merged.externalOwner = null;
+
+        const clean = this.cleanTask(merged);
 
         if (clean.idProject && clean.idProject !== current.idProject) {
             await projectService.assertAccess(user, clean.idProject);
@@ -122,6 +149,7 @@ class TaskService {
                 id_project = ?,
                 task_text = ?,
                 id_owner = ?,
+                external_owner = ?,
                 id_with_user = ?,
                 with_client = ?,
                 priority = ?,
@@ -130,10 +158,15 @@ class TaskService {
         `;
 
         await dal.execute(sql, [
-            clean.idProject, clean.taskText, clean.idOwner, clean.idWithUser, clean.withClient, clean.priority, clean.dueDate, id
+            clean.idProject, clean.taskText, clean.idOwner, clean.externalOwner, clean.idWithUser, clean.withClient, clean.priority, clean.dueDate, id
         ]);
 
-        return await this.getOneTask(id);
+        const updated = await this.getOneTask(id);
+        //Tasks from a meeting start with their creator and are handed over afterwards
+        if (clean.idOwner && clean.idOwner !== current.idOwner && !current.isDone) {
+            await notificationService.notifyTaskAssigned(updated, user);
+        }
+        return updated;
     }
 
 
@@ -178,6 +211,10 @@ class TaskService {
         if (seesAllProjects(user.role)) return;
 
         const uid = Number(user.idUser);
+        if (user.role !== UserRole.Manager) {
+            if (Number(task.idOwner) === uid) return;
+            throw new ForbiddenError();
+        }
         // Assignee (אחראי), "with", or creator can act on the task even without project membership
         if ([task.idOwner, task.idWithUser, task.idCreatedBy].map(Number).includes(uid)) return;
 
@@ -212,10 +249,14 @@ class TaskService {
         const taskText = sanitizeText(task.taskText);
         if (!taskText) throw new ValidationError("צריך לכתוב את המשימה");
 
+        const externalOwner = task.externalOwner ? task.externalOwner as ExternalOwner : null;
+        if (externalOwner && !Object.values(ExternalOwner).includes(externalOwner)) throw new ValidationError("אחראי/ת לא מוכר/ת");
+
         return {
             idProject: numberOrNull(task.idProject),
             taskText,
-            idOwner: numberOrNull(task.idOwner),
+            idOwner: externalOwner ? null : numberOrNull(task.idOwner),
+            externalOwner,
             idWithUser: numberOrNull(task.idWithUser),
             withClient: Boolean(task.withClient),
             priority: enumOrDefault(task.priority, Object.values(Priority), Priority.Normal),

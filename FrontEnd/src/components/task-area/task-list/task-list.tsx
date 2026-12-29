@@ -6,7 +6,7 @@ import type { RootState } from "../../redux/store";
 import type { TaskModel } from "../../models/task-model";
 import { Priority, priorityLabel, priorityRank } from "../../models/enum";
 import { useTitle } from "../../utils/UseTitle";
-import { dueBucket, dueBuckets } from "../../utils/utils";
+import { dueBucket, dueBuckets, isPrivileged } from "../../utils/utils";
 import { TaskRow } from "../task-row/task-row";
 import { TaskAdd } from "../task-add/task-add";
 
@@ -107,10 +107,13 @@ export function TaskList() {
                     {(Object.keys(groupLabels) as GroupMode[]).map(key => <ToggleButton key={key} value={key}>{groupLabels[key]}</ToggleButton>)}
                 </ToggleButtonGroup>
 
-                <TextField select value={onlyMine ? "mine" : "all"} onChange={e => setOnlyMine(e.target.value === "mine")}>
-                    <MenuItem value="all">כל המשימות</MenuItem>
-                    <MenuItem value="mine">רק שלי</MenuItem>
-                </TextField>
+                {/* Employees only ever get their own tasks */}
+                {isPrivileged(me?.role) && (
+                    <TextField select value={onlyMine ? "mine" : "all"} onChange={e => setOnlyMine(e.target.value === "mine")}>
+                        <MenuItem value="all">כל המשימות</MenuItem>
+                        <MenuItem value="mine">רק שלי</MenuItem>
+                    </TextField>
+                )}
             </div>
 
             {order.map(key => (

@@ -24,7 +24,7 @@ export function AuthGuard({ children, roles }: AuthGuardProps) {
         return (
             <div className="auth-denied">
                 <strong>אין לך הרשאה למסך הזה</strong>
-                <span>המסך פתוח למנהלים בלבד. אם צריך גישה, פנו לאדמין של המערכת.</span>
+                <span>המסך פתוח לאדמין בלבד. אם צריך גישה, פנו לאדמין של המערכת.</span>
             </div>
         );
     }

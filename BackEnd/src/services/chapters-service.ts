@@ -4,10 +4,15 @@ import { dal } from "../utils/dal";
 import { ChapterDto, ChapterModel, ChapterStageDto, ChapterStageModel } from "../models/project-model";
 import { TokenUser } from "../models/user-model";
 import { ForbiddenError, ResourceNotFoundError, ValidationError } from "../models/client-errors";
-import { dateOrNull, enumOrDefault, numberOrNull, sanitizeText } from "../utils/sanitize";
-import { CHAPTER_STAGE_KEYS, CHAPTER_STAGE_LABELS, ChapterStageStatus, MemberRole } from "../enum/enum";
+import { addColumnIfMissing, addEnumValueIfMissing } from "../utils/schema";
+import { cleanOrNull, dateOrNull, enumOrDefault, numberOrNull, sanitizeText } from "../utils/sanitize";
+import { CHAPTER_STAGE_KEYS, CHAPTER_STAGE_LABELS, ChapterStageKey, ChapterStageStatus, MemberRole } from "../enum/enum";
 import { isPrivileged } from "../middleware/role-middleware";
 import { projectService } from "./projects-service";
+
+
+//Pipeline order is fixed by stage key, so a stage added later sits in place without renumbering old rows
+const STAGE_ORDER = `ORDER BY FIELD(s.stage_key, ${CHAPTER_STAGE_KEYS.map(key => `'${key}'`).join(", ")}), s.id_chapter_stage`;
 
 
 class ChapterService {
@@ -34,6 +39,7 @@ class ChapterService {
             s.stage_name AS stageName,
             s.sort_order AS sortOrder,
             s.status,
+            s.stage_note AS stageNote,
             s.id_assignee AS idAssignee,
             u.first_name AS assigneeName,
             s.due_date AS dueDate,
@@ -72,7 +78,8 @@ class ChapterService {
                     'first_delivery',
                     'fixes_round_1',
                     'fixes_round_2',
-                    'completed'
+                    'completed',
+                    'second_delivery'
                 ) NOT NULL,
                 stage_name VARCHAR(200) NULL,
                 sort_order INT NOT NULL DEFAULT 0,
@@ -120,6 +127,18 @@ class ChapterService {
                 WHERE s.id_assignee IS NULL AND c.id_assignee IS NOT NULL
             `);
         }
+
+        await addColumnIfMissing("chapter_stages", "stage_note", "VARCHAR(500) NULL AFTER status");
+        await addEnumValueIfMissing("chapter_stages", "stage_key", ChapterStageKey.SecondDelivery, false);
+
+        //Existing chapters get the new stage once; their current stages stay as they are
+        await dal.execute(`
+            INSERT INTO chapter_stages (id_chapter, stage_key, stage_name, sort_order, status)
+            SELECT c.id_chapter, ?, ?, ?, ?
+            FROM project_chapters c
+            WHERE NOT EXISTS (SELECT 1 FROM chapter_stages s WHERE s.id_chapter = c.id_chapter AND s.stage_key = ?)
+        `, [ChapterStageKey.SecondDelivery, CHAPTER_STAGE_LABELS[ChapterStageKey.SecondDelivery],
+            CHAPTER_STAGE_KEYS.indexOf(ChapterStageKey.SecondDelivery), ChapterStageStatus.Todo, ChapterStageKey.SecondDelivery]);
     }
 
 
@@ -134,7 +153,7 @@ class ChapterService {
         const stages = await dal.execute(
             `${this.stageSql}
              WHERE s.id_chapter IN (${chapters.map(() => "?").join(",")})
-             ORDER BY s.sort_order, s.id_chapter_stage`,
+             ${STAGE_ORDER}`,
             chapters.map(chapter => chapter.idChapter)
         ) as ChapterStageModel[];
 
@@ -229,6 +248,9 @@ class ChapterService {
         const endDate = stage.endDate !== undefined ? dateOrNull(stage.endDate) : current.endDate;
         if (dueDate && endDate && endDate < dueDate) throw new ValidationError("תאריך הסיום חייב להיות אחרי תאריך ההתחלה");
 
+        const stageNote = stage.stageNote !== undefined ? cleanOrNull(stage.stageNote) : current.stageNote;
+        if (stageNote && stageNote.length > 500) throw new ValidationError("ההערה ארוכה מדי (עד 500 תווים)");
+
         let stageName = current.stageName;
         if (stage.stageName !== undefined) {
             this.assertPrivileged(user);
@@ -244,8 +266,8 @@ class ChapterService {
 
         await dal.transaction(async connection => {
             await connection.query(
-                `UPDATE chapter_stages SET stage_name = ?, status = ?, id_assignee = ?, due_date = ?, end_date = ? WHERE id_chapter_stage = ?`,
-                [stageName, status, idAssignee, dueDate, endDate, id]
+                `UPDATE chapter_stages SET stage_name = ?, status = ?, stage_note = ?, id_assignee = ?, due_date = ?, end_date = ? WHERE id_chapter_stage = ?`,
+                [stageName, status, stageNote, idAssignee, dueDate, endDate, id]
             );
 
             if (idAssignee) {
@@ -317,7 +339,7 @@ class ChapterService {
         const chapters = await dal.execute(`${this.chapterSql} WHERE c.id_chapter = ?`, [id]) as ChapterModel[];
         if (!chapters[0]) throw new ResourceNotFoundError(id);
         chapters[0].stages = await dal.execute(
-            `${this.stageSql} WHERE s.id_chapter = ? ORDER BY s.sort_order, s.id_chapter_stage`,
+            `${this.stageSql} WHERE s.id_chapter = ? ${STAGE_ORDER}`,
             [id]
         ) as ChapterStageModel[];
         return chapters[0];

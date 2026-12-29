@@ -8,7 +8,7 @@ import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import type { RootState } from "../../redux/store";
 import type { TaskDto, TaskModel } from "../../models/task-model";
-import { Priority, priorityLabel } from "../../models/enum";
+import { Priority, externalOwnerLabel, priorityLabel } from "../../models/enum";
 import { dueBucket, fmtDate, isPrivileged } from "../../utils/utils";
 import { useProjectDrawer } from "../../utils/UseProjectDrawer";
 import { taskService } from "../../service/taskService";
@@ -167,12 +167,16 @@ export function TaskRow({ task, hideProject }: TaskRowProps) {
                 )}
             </div>
 
-            <Select size="small" displayEmpty value={task.idOwner ?? ""} disabled={fieldsLocked} className="trow-owner"
-                onChange={e => update({ idOwner: String(e.target.value) === "" ? null : Number(e.target.value) })}>
+            <Select size="small" displayEmpty value={task.externalOwner ?? task.idOwner ?? ""} disabled={fieldsLocked} className="trow-owner"
+                onChange={e => {
+                    const value = String(e.target.value);
+                    update(externalOwnerLabel[value] ? { idOwner: null, externalOwner: value } : { idOwner: value === "" ? null : Number(value), externalOwner: null });
+                }}>
                 <MenuItem value="">ללא אחראי/ת</MenuItem>
                 {users.filter(u => u.isActive || u.idUser === task.idOwner)
                     .filter(u => !project || project.members.some(m => m.idUser === u.idUser) || u.idUser === task.idOwner || isPrivileged(u.role))
                     .map(u => <MenuItem key={u.idUser} value={u.idUser}>{u.firstName}</MenuItem>)}
+                {Object.entries(externalOwnerLabel).map(([key, label]) => <MenuItem key={key} value={key}>{label}</MenuItem>)}
             </Select>
 
             <DateField compact late={bucket === "באיחור" && !task.isDone} value={task.dueDate} disabled={fieldsLocked}

@@ -12,10 +12,10 @@ class InfoController {
 
 
     public constructor() {
-        this.router.get("/api/info", verifyToken, this.getAllInfo);
-        this.router.post("/api/info", verifyToken, allowRoles(UserRole.Admin, UserRole.Manager), this.addInfo);
-        this.router.put("/api/info/:id", verifyToken, allowRoles(UserRole.Admin, UserRole.Manager), this.updateInfo);
-        this.router.delete("/api/info/:id", verifyToken, allowRoles(UserRole.Admin, UserRole.Manager), this.deleteInfo);
+        this.router.get("/api/info", verifyToken, allowRoles(UserRole.Admin), this.getAllInfo);
+        this.router.post("/api/info", verifyToken, allowRoles(UserRole.Admin), this.addInfo);
+        this.router.put("/api/info/:id", verifyToken, allowRoles(UserRole.Admin), this.updateInfo);
+        this.router.delete("/api/info/:id", verifyToken, allowRoles(UserRole.Admin), this.deleteInfo);
     }
 
 

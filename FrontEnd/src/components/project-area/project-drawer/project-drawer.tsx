@@ -1,4 +1,5 @@
 import "./project-drawer.css";
+import { isAdmin } from "../../utils/utils";
 import { useCallback, useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { Drawer, IconButton, Tab, Tabs } from "@mui/material";
@@ -26,7 +27,9 @@ type DrawerTab = "log" | "details" | "stages" | "chapters" | "tasks" | "outlook"
 //Side panel of one project: details, work stages, meeting log, tasks, Outlook
 export function ProjectDrawer() {
 
-    const { idProject, newKind, closeProject, openProject } = useProjectDrawer();
+    const { idProject, newKind: requestedKind, closeProject, openProject } = useProjectDrawer();
+    const role = useSelector((state: RootState) => state.auth.user?.role);
+    const newKind = requestedKind === "lead" && !isAdmin(role) ? null : requestedKind; //leads are admin-only
 
     const tasks = useSelector((state: RootState) => state.data.tasks);
     const version = useSelector((state: RootState) => state.data.version);
@@ -66,7 +69,7 @@ export function ProjectDrawer() {
 
 
     return (
-        <Drawer anchor="left" open={isOpen} onClose={closeProject} slotProps={{ paper: { className: "pdrawer" } }}>
+        <Drawer anchor="left" open={isOpen} onClose={closeProject} slotProps={{ paper: { className: `pdrawer${project && tab === "chapters" ? " wide" : ""}` } }}>
 
             <div className="pdrawer-head" style={{ ["--dcol" as string]: project ? `hsl(${hueOf(project.idClient)} 62% 34%)` : "var(--accent)" }}>
                 <div className="pdrawer-title">

@@ -12,10 +12,10 @@ class PlanController {
 
 
     public constructor() {
-        this.router.get("/api/plan", verifyToken, this.getAllPlan);
-        this.router.post("/api/plan", verifyToken, allowRoles(UserRole.Admin, UserRole.Manager), this.addPlan);
-        this.router.put("/api/plan/:id", verifyToken, allowRoles(UserRole.Admin, UserRole.Manager), this.updatePlan);
-        this.router.delete("/api/plan/:id", verifyToken, allowRoles(UserRole.Admin, UserRole.Manager), this.deletePlan);
+        this.router.get("/api/plan", verifyToken, allowRoles(UserRole.Admin), this.getAllPlan);
+        this.router.post("/api/plan", verifyToken, allowRoles(UserRole.Admin), this.addPlan);
+        this.router.put("/api/plan/:id", verifyToken, allowRoles(UserRole.Admin), this.updatePlan);
+        this.router.delete("/api/plan/:id", verifyToken, allowRoles(UserRole.Admin), this.deletePlan);
     }
 
 

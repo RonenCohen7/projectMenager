@@ -9,6 +9,7 @@ import { TokenUser } from "../models/user-model";
 export interface TokenPayload {
     idUser: number;
     tv?: number; //token version - raised on logout, so older tokens stop working
+    exp?: number;
 }
 
 
@@ -28,7 +29,7 @@ export function readToken(request: Request): string | undefined {
 
 
 //Valid token of an active user, with the current token version -> user, otherwise the reason
-export async function resolveToken(token: string): Promise<{ user: TokenUser } | { reason: string }> {
+export async function resolveToken(token: string): Promise<{ user: TokenUser, payload: TokenPayload } | { reason: string }> {
 
     let payload: TokenPayload;
     try {
@@ -53,7 +54,7 @@ export async function resolveToken(token: string): Promise<{ user: TokenUser } |
     if (!user) return { reason: "inactive_user" };
     if ((payload.tv ?? 0) !== user.tokenVersion) return { reason: "revoked" };
 
-    return { user: { idUser: user.idUser, role: user.role } };
+    return { user: { idUser: user.idUser, role: user.role }, payload };
 }
 
 

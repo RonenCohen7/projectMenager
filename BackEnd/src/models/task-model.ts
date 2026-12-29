@@ -9,6 +9,7 @@ export class TaskModel {
     taskText!: string;
     idOwner!: number | null;
     ownerName!: string | null;
+    externalOwner!: string | null;   //Owner that is not a user (e.g. "blossom")
     idWithUser!: number | null;
     withName!: string | null;
     withClient!: boolean;
@@ -24,6 +25,7 @@ export class TaskDto {
     idProject?: number | null;
     taskText!: string;
     idOwner?: number | null;
+    externalOwner?: string | null;
     idWithUser?: number | null;
     withClient?: boolean;
     priority?: Priority;

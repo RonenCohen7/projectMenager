@@ -4,7 +4,7 @@ import { useSelector } from "react-redux";
 import { Button, MenuItem, TextField } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import type { RootState } from "../../redux/store";
-import { Priority, priorityLabel } from "../../models/enum";
+import { Priority, externalOwnerLabel, priorityLabel } from "../../models/enum";
 import { tabOf } from "../../utils/utils";
 import { taskService } from "../../service/taskService";
 import { notificationService } from "../../service/notificationService";
@@ -44,7 +44,8 @@ export function TaskAdd({ idProject, idWithUser, placeholder }: TaskAddProps) {
             await taskService.addTask({
                 taskText: form.taskText,
                 idProject: idProject ?? (form.idProject ? Number(form.idProject) : null),
-                idOwner: form.idOwner ? Number(form.idOwner) : null,
+                idOwner: form.idOwner && !externalOwnerLabel[form.idOwner] ? Number(form.idOwner) : null,
+                externalOwner: externalOwnerLabel[form.idOwner] ? form.idOwner : null,
                 withClient: form.withWhom === "client",
                 idWithUser: form.withWhom && form.withWhom !== "client" ? Number(form.withWhom) : null,
                 priority: form.priority,
@@ -75,6 +76,7 @@ export function TaskAdd({ idProject, idWithUser, placeholder }: TaskAddProps) {
             <TextField select label="אחראי/ת" value={form.idOwner} onChange={set("idOwner")}>
                 <MenuItem value="">—</MenuItem>
                 {users.filter(u => u.isActive).map(u => <MenuItem key={u.idUser} value={String(u.idUser)}>{u.firstName}</MenuItem>)}
+                {Object.entries(externalOwnerLabel).map(([key, label]) => <MenuItem key={key} value={key}>{label}</MenuItem>)}
             </TextField>
 
             {!idWithUser && (

@@ -1,4 +1,5 @@
 import "./header.css";
+import { InboxBell } from "../../shared-area/inbox-bell/inbox-bell";
 import { useState } from "react";
 import { useSelector } from "react-redux";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -68,9 +69,11 @@ export function Header() {
                         <Button variant="contained" startIcon={<AddIcon />} onClick={() => openNew("project")}>
                             פרויקט חדש
                         </Button>
-                        <Button variant="outlined" onClick={() => openNew("lead")}>
-                            ליד חדש
-                        </Button>
+                        {isAdmin(user?.role) && (
+                            <Button variant="outlined" onClick={() => openNew("lead")}>
+                                ליד חדש
+                            </Button>
+                        )}
                     </>
                 )}
 
@@ -85,11 +88,14 @@ export function Header() {
                 </MuiMenu>
             </div>
 
-            <button type="button" className="header-user" onClick={e => setUserAnchor(e.currentTarget)}>
-                <Avatar className="header-avatar">{user?.firstName?.[0]}</Avatar>
-                <span className="header-name">{fullName(user)}</span>
-                {user && <Chip size="small" label={roleLabel[user.role]} className={`role-chip role-${user.role}`} />}
-            </button>
+            <div className="header-end">
+                <InboxBell />
+                <button type="button" className="header-user" onClick={e => setUserAnchor(e.currentTarget)}>
+                    <Avatar className="header-avatar">{user?.firstName?.[0]}</Avatar>
+                    <span className="header-name">{fullName(user)}</span>
+                    {user && <Chip size="small" label={roleLabel[user.role]} className={`role-chip role-${user.role}`} />}
+                </button>
+            </div>
 
             <MuiMenu anchorEl={userAnchor} open={!!userAnchor} onClose={() => setUserAnchor(null)}>
                 <MenuItem disabled>{user?.email}</MenuItem>

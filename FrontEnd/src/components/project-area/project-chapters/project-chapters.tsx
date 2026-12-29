@@ -5,7 +5,7 @@ import { Button, IconButton, MenuItem, TextField, Tooltip } from "@mui/material"
 import AddIcon from "@mui/icons-material/Add";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import type { RootState } from "../../redux/store";
-import type { ChapterModel, ChapterStageModel, ProjectDetailsModel } from "../../models/project-model";
+import type { ChapterModel, ChapterStageDto, ChapterStageModel, ProjectDetailsModel } from "../../models/project-model";
 import { ChapterStageStatus, chapterStageLabel, chapterStageStatusLabel } from "../../models/enum";
 import { fmtDate, isPrivileged, todayISO } from "../../utils/utils";
 import { projectService } from "../../service/projectService";
@@ -66,7 +66,7 @@ export function ProjectChapters({ project }: { project: ProjectDetailsModel }) {
         }
     }
 
-    async function updateStage(stage: ChapterStageModel, change: { stageName?: string, status?: ChapterStageStatus, idAssignee?: number | null, dueDate?: string | null, endDate?: string | null }) {
+    async function updateStage(stage: ChapterStageModel, change: ChapterStageDto) {
         try {
             await projectService.updateChapterStage(stage.idChapterStage, change);
         } catch (err) {
@@ -157,6 +157,20 @@ export function ProjectChapters({ project }: { project: ProjectDetailsModel }) {
                                         <MenuItem key={status} value={status}>{chapterStageStatusLabel[status]}</MenuItem>
                                     ))}
                                 </TextField>
+                                <TextField
+                                    key={stage.stageNote ?? ""}
+                                    label="הערה"
+                                    className="pchapter-note"
+                                    defaultValue={stage.stageNote ?? ""}
+                                    title={stage.stageNote ?? ""}
+                                    autoComplete="off"
+                                    slotProps={{ htmlInput: { maxLength: 500 } }}
+                                    onKeyDown={e => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
+                                    onBlur={e => {
+                                        const note = e.target.value.trim();
+                                        if (note !== (stage.stageNote ?? "")) updateStage(stage, { stageNote: note || null });
+                                    }}
+                                />
                                 <DateField
                                     label="תחילת השלב"
                                     value={stage.dueDate}
@@ -379,7 +393,7 @@ function ProjectGantt({ project, chapters }: { project: ProjectDetailsModel, cha
                                             const endIndex = end === null ? -1 : ticks.findIndex(tick => tick.time === end);
                                             const from = startIndex < 0 || endIndex < 0 ? -1 : Math.min(startIndex, endIndex);
                                             const to = startIndex < 0 || endIndex < 0 ? -1 : Math.max(startIndex, endIndex);
-                                            const tipText = `${stageTitle(stage)} · ${stageRangeLabel(stage)}`;
+                                            const tipText = `${stageTitle(stage)} · ${stageRangeLabel(stage)}${stage.stageNote ? ` · ${stage.stageNote}` : ""}`;
 
                                             return (
                                                 <div key={stage.idChapterStage} className="gantt-row">

@@ -1,0 +1,56 @@
+.inbox {
+    width: 340px;
+    max-width: 92vw;
+    text-align: right;
+}
+
+.inbox-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 46px;
+    padding: 6px 14px;
+    border-bottom: 1px solid var(--line);
+}
+
+.inbox-empty {
+    margin: 0;
+    padding: 20px 14px;
+    color: var(--muted);
+}
+
+.inbox-list {
+    max-height: 380px;
+    overflow-y: auto;
+}
+
+.inbox-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+    padding: 10px 14px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background: none;
+    font: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    text-align: right;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.inbox-item.unread {
+    background: var(--accent-soft);
+    font-weight: 500;
+}
+
+.inbox-item:hover {
+    background: var(--sunken);
+}
+
+.inbox-item small {
+    color: var(--muted);
+    font-weight: 400;
+}

@@ -9,6 +9,11 @@
     box-shadow: 0 0 60px rgba(15, 27, 42, .25) !important;
 }
 
+/* Six fields in one chapter stage row */
+.pdrawer.wide {
+    width: 1120px;
+}
+
 .pdrawer-head {
     position: relative;
     display: flex;

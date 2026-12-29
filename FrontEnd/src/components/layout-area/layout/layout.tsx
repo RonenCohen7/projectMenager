@@ -13,6 +13,7 @@ import { projectService } from "../../service/projectService";
 import { userService } from "../../service/userService";
 import { authService } from "../../service/authService";
 import { notificationService } from "../../service/notificationService";
+import { VersionNotice } from "../../shared-area/version-notice/version-notice";
 import { liveService } from "../../service/liveService";
 
 
@@ -70,6 +71,8 @@ export function Layout() {
             )}
 
             {showMenu && <ProjectDrawer />}
+
+            <VersionNotice />
 
             <ToastContainer
                 position="bottom-left"

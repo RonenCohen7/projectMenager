@@ -31,6 +31,7 @@ export enum ProjectPhase {
     Development = "development",
     Production = "production",
     Fixes = "fixes",
+    Implementation = "implementation",
     Delivered = "delivered"
 }
 
@@ -82,6 +83,7 @@ export enum ChapterStageKey {
     Production = "production",
     FirstDelivery = "first_delivery",
     FixesRound1 = "fixes_round_1",
+    SecondDelivery = "second_delivery",
     FixesRound2 = "fixes_round_2",
     Completed = "completed"
 }
@@ -163,10 +165,16 @@ export const statusStyle: Record<string, string> = {
 export const projectStatuses = Object.values(ProjectStatus) as string[];
 export const leadStatuses = Object.values(LeadStatus) as string[];
 
+//Task owners that are not users (no login, no email)
+export const externalOwnerLabel: Record<string, string> = {
+    blossom: "בלוסום"
+};
+
 export const phaseLabel: Record<ProjectPhase, string> = {
     development: "פיתוח",
     production: "הפקה",
     fixes: "תיקונים",
+    implementation: "הטמעה",
     delivered: "נמסר"
 };
 
@@ -222,6 +230,7 @@ export const chapterStageLabel: Record<ChapterStageKey, string> = {
     production: "הפקה",
     first_delivery: "מסירה ראשונה",
     fixes_round_1: "תיקונים סבב ראשון",
+    second_delivery: "מסירה שנייה",
     fixes_round_2: "תיקונים סבב שני",
     completed: "הסתיים"
 };

@@ -35,8 +35,19 @@ export enum ProjectPhase {
     Development = "development",
     Production = "production",
     Fixes = "fixes",
+    Implementation = "implementation",
     Delivered = "delivered"
 }
+
+
+//Task owners that are not users: no login, no email, no notification
+export enum ExternalOwner {
+    Blossom = "blossom"
+}
+
+export const EXTERNAL_OWNER_LABELS: Record<ExternalOwner, string> = {
+    [ExternalOwner.Blossom]: "בלוסום"
+};
 
 
 export enum Urgency {
@@ -93,6 +104,7 @@ export enum ChapterStageKey {
     Production = "production",
     FirstDelivery = "first_delivery",
     FixesRound1 = "fixes_round_1",
+    SecondDelivery = "second_delivery",
     FixesRound2 = "fixes_round_2",
     Completed = "completed"
 }
@@ -110,6 +122,7 @@ export const CHAPTER_STAGE_KEYS: ChapterStageKey[] = [
     ChapterStageKey.Production,
     ChapterStageKey.FirstDelivery,
     ChapterStageKey.FixesRound1,
+    ChapterStageKey.SecondDelivery,
     ChapterStageKey.FixesRound2,
     ChapterStageKey.Completed
 ];
@@ -119,6 +132,7 @@ export const CHAPTER_STAGE_LABELS: Record<ChapterStageKey, string> = {
     [ChapterStageKey.Production]: "הפקה",
     [ChapterStageKey.FirstDelivery]: "מסירה ראשונה",
     [ChapterStageKey.FixesRound1]: "תיקונים סבב ראשון",
+    [ChapterStageKey.SecondDelivery]: "מסירה שנייה",
     [ChapterStageKey.FixesRound2]: "תיקונים סבב שני",
     [ChapterStageKey.Completed]: "הסתיים"
 };

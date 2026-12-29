@@ -13,6 +13,7 @@ SET FOREIGN_KEY_CHECKS = 0;
 
 DROP TABLE IF EXISTS chapter_stages;
 DROP TABLE IF EXISTS project_chapters;
+DROP TABLE IF EXISTS notifications;
 DROP TABLE IF EXISTS tasks;
 DROP TABLE IF EXISTS project_updates;
 DROP TABLE IF EXISTS project_stages;
@@ -74,7 +75,7 @@ CREATE TABLE projects (
         'not_started', 'in_progress', 'fixes', 'waiting_client', 'frozen', 'delivered', 'completed',
         'new', 'scoping', 'quote_sent', 'waiting_decision', 'dropped'
     ) NOT NULL DEFAULT 'not_started',
-    phase ENUM('development', 'production', 'fixes', 'delivered') NULL,
+    phase ENUM('development', 'production', 'fixes', 'delivered', 'implementation') NULL,
     urgency ENUM('normal', 'low', 'high', 'urgent', 'frozen') NOT NULL DEFAULT 'normal',
 
     deadline VARCHAR(100) NULL,
@@ -164,11 +165,13 @@ CREATE TABLE chapter_stages (
         'first_delivery',
         'fixes_round_1',
         'fixes_round_2',
-        'completed'
+        'completed',
+        'second_delivery'
     ) NOT NULL,
     stage_name VARCHAR(200) NULL,
     sort_order INT NOT NULL DEFAULT 0,
     status ENUM('todo', 'doing', 'done') NOT NULL DEFAULT 'todo',
+    stage_note VARCHAR(500) NULL,
     id_assignee INT UNSIGNED NULL,
     due_date DATE NULL,
     end_date DATE NULL,
@@ -212,6 +215,7 @@ CREATE TABLE tasks (
     id_update INT UNSIGNED NULL,
     task_text VARCHAR(500) NOT NULL,
     id_owner INT UNSIGNED NULL,
+    external_owner VARCHAR(30) NULL,
     id_with_user INT UNSIGNED NULL,
     with_client BOOLEAN NOT NULL DEFAULT FALSE,
     priority ENUM('urgent', 'high', 'normal', 'low') NOT NULL DEFAULT 'normal',
@@ -232,6 +236,22 @@ CREATE TABLE tasks (
 );
 
 CREATE INDEX idx_tasks_open ON tasks(is_done, id_project);
+
+-- In-app notifications
+CREATE TABLE notifications (
+    id_notification INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    id_user INT UNSIGNED NOT NULL,
+    id_task INT UNSIGNED NULL,
+    id_actor INT UNSIGNED NULL,
+    message VARCHAR(700) NOT NULL,
+    is_read BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    INDEX idx_notifications_user (id_user, created_at),
+    CONSTRAINT fk_notifications_user FOREIGN KEY (id_user) REFERENCES users(id_user) ON DELETE CASCADE,
+    CONSTRAINT fk_notifications_task FOREIGN KEY (id_task) REFERENCES tasks(id_task) ON DELETE CASCADE,
+    CONSTRAINT fk_notifications_actor FOREIGN KEY (id_actor) REFERENCES users(id_user) ON DELETE SET NULL
+);
 
 -- =========================================================
 -- DEPARTMENT

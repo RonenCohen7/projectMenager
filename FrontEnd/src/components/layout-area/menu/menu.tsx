@@ -25,7 +25,6 @@ import { BrandLogo } from "../../shared-area/brand/brand";
 
 type MenuLink = { to: string, label: string, icon: ReactNode, count?: number, roles?: UserRole[] };
 
-const managerPlus = [UserRole.Admin, UserRole.Manager];
 const adminOnly = [UserRole.Admin];
 
 
@@ -46,19 +45,19 @@ export function Menu() {
                 { to: "/meeting", label: "ישיבת סטטוס", icon: <CoPresentOutlinedIcon /> },
                 { to: "/board", label: "לוח קנבן", icon: <ViewKanbanOutlinedIcon /> },
                 { to: "/tasks", label: "משימות", icon: <ChecklistOutlinedIcon />, count: openTasks },
-                { to: "/agenda", label: "נושאים לפגישה", icon: <ForumOutlinedIcon /> },
-                { to: "/leads", label: "לידים", icon: <LightbulbOutlinedIcon />, count: count("lead") },
+                { to: "/agenda", label: "נושאים לפגישה", icon: <ForumOutlinedIcon />, roles: adminOnly },
+                { to: "/leads", label: "לידים", icon: <LightbulbOutlinedIcon />, count: count("lead"), roles: adminOnly },
                 { to: "/done", label: "הסתיימו", icon: <TaskAltOutlinedIcon />, count: count("done") }
             ]
         },
         {
             title: "ניהול",
             links: [
-                { to: "/hours", label: "ניהול זמנים", icon: <AccessTimeOutlinedIcon /> },
+                { to: "/hours", label: "ניהול זמנים", icon: <AccessTimeOutlinedIcon />, roles: adminOnly },
                 { to: "/invoices", label: "חשבוניות", icon: <ReceiptLongOutlinedIcon />, roles: adminOnly, count: projects.filter(p => p.invoiceStatus === InvoiceStatus.Ready).length },
-                { to: "/clients", label: "לקוחות", icon: <BusinessOutlinedIcon />, roles: managerPlus },
-                { to: "/plan", label: "תוכנית עבודה", icon: <EventNoteOutlinedIcon /> },
-                { to: "/info", label: "מידע חשוב", icon: <InfoOutlinedIcon /> }
+                { to: "/clients", label: "לקוחות", icon: <BusinessOutlinedIcon />, roles: adminOnly },
+                { to: "/plan", label: "תוכנית עבודה", icon: <EventNoteOutlinedIcon />, roles: adminOnly },
+                { to: "/info", label: "מידע חשוב", icon: <InfoOutlinedIcon />, roles: adminOnly }
             ]
         },
         {

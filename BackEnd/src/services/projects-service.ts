@@ -6,7 +6,8 @@ import { cleanOrNull, dateOrNull, enumOrDefault, numberOrNull } from "../utils/s
 import { ProjectDetailsModel, ProjectDto, ProjectMemberDto, ProjectMemberModel, ProjectModel } from "../models/project-model";
 import { TokenUser } from "../models/user-model";
 import { InvoiceStatus, LeadStatus, LoadLevel, MemberRole, ProjectKind, ProjectPhase, ProjectStatus, UpdateType, Urgency } from "../enum/enum";
-import { isAdmin, seesAllProjects } from "../middleware/role-middleware";
+import { addEnumValueIfMissing } from "../utils/schema";
+import { isAdmin, isPrivileged, seesAllProjects } from "../middleware/role-middleware";
 import { clientService } from "./clients-service";
 import { stageService } from "./stages-service";
 import { chapterService } from "./chapters-service";
@@ -15,6 +16,18 @@ import { taskService } from "./tasks-service";
 
 
 class ProjectService {
+
+    public async ensureSchema(): Promise<void> {
+        await addEnumValueIfMissing("projects", "phase", ProjectPhase.Implementation, true);
+    }
+
+
+    //Employees do not get other people's completed-task lines as the latest summary
+    private selectFor(user: TokenUser): { sql: string, values: number[] } {
+        if (isPrivileged(user.role)) return { sql: this.selectSql, values: [] };
+        return { sql: this.selectSql.replace("/*LOG_ACCESS*/", "AND (u.update_type <> 'task_completed' OR u.id_author = ? OR EXISTS (SELECT 1 FROM tasks t WHERE t.id_project = u.id_project AND t.id_owner = ? AND u.summary = CONCAT('הושלמה משימה: ', t.task_text)))"), values: [user.idUser, user.idUser] };
+    }
+
 
     private readonly selectSql = `
         SELECT
@@ -44,7 +57,7 @@ class ProjectService {
 
             (SELECT MAX(u.update_date) FROM project_updates u WHERE u.id_project = p.id_project) AS lastUpdateDate,
             (SELECT u.summary FROM project_updates u
-                WHERE u.id_project = p.id_project
+                WHERE u.id_project = p.id_project /*LOG_ACCESS*/
                 ORDER BY u.update_date DESC, u.created_at DESC LIMIT 1) AS lastSummary,
             (SELECT COUNT(*) FROM project_stages s WHERE s.id_project = p.id_project) AS stagesTotal,
             (SELECT COUNT(*) FROM project_stages s WHERE s.id_project = p.id_project AND s.status = 'done') AS stagesDone,
@@ -93,9 +106,10 @@ class ProjectService {
     public async getAllProjects(user: TokenUser): Promise<ProjectModel[]> {
         const access = this.accessCondition(user);
 
-        const sql = `${this.selectSql} WHERE ${access.sql} ORDER BY p.updated_at DESC`;
+        const select = this.selectFor(user);
+        const sql = `${select.sql} WHERE ${access.sql} ORDER BY p.updated_at DESC`;
 
-        const projects = await dal.execute(sql, access.values) as ProjectModel[];
+        const projects = await dal.execute(sql, [...select.values, ...access.values]) as ProjectModel[];
 
         const members = await this.getMembers(projects.map(project => project.idProject));
 
@@ -111,14 +125,14 @@ class ProjectService {
     public async getOneProject(user: TokenUser, id: number): Promise<ProjectDetailsModel> {
         await this.assertAccess(user, id);
 
-        const projects = await dal.execute(`${this.selectSql} WHERE p.id_project = ?`, [id]) as ProjectDetailsModel[];
+        const projects = await dal.execute(`${this.selectFor(user).sql} WHERE p.id_project = ?`, [...this.selectFor(user).values, id]) as ProjectDetailsModel[];
         const project = projects[0];
 
         project.members = await this.getMembers([id]);
         project.stages = await stageService.getProjectStages(id);
         project.chapters = await chapterService.getProjectChapters(id);
-        project.updates = await updateService.getProjectUpdates(id);
-        project.tasks = await taskService.getProjectTasks(id);
+        project.updates = await updateService.getProjectUpdates(id, user);
+        project.tasks = await taskService.getProjectTasks(id, user);
 
         return project;
     }

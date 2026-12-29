@@ -9,6 +9,13 @@ import { isPrivileged, seesAllProjects } from "../middleware/role-middleware";
 import { projectService } from "./projects-service";
 
 
+//"Task completed" log lines carry task text: an employee sees only lines of their own tasks
+function logAccess(user: TokenUser): { sql: string, values: number[] } {
+    if (isPrivileged(user.role)) return { sql: "1 = 1", values: [] };
+    return { sql: "(u.update_type <> 'task_completed' OR u.id_author = ? OR EXISTS (SELECT 1 FROM tasks t WHERE t.id_project = u.id_project AND t.id_owner = ? AND u.summary = CONCAT('הושלמה משימה: ', t.task_text)))", values: [user.idUser, user.idUser] };
+}
+
+
 class UpdateService {
 
     private readonly selectSql = `
@@ -33,9 +40,10 @@ class UpdateService {
 
 
     //Meeting log of a project - newest first
-    public async getProjectUpdates(idProject: number): Promise<UpdateModel[]> {
-        const sql = `${this.selectSql} WHERE u.id_project = ? ORDER BY u.update_date DESC, u.created_at DESC`;
-        return await dal.execute(sql, [idProject]) as UpdateModel[];
+    public async getProjectUpdates(idProject: number, user: TokenUser): Promise<UpdateModel[]> {
+        const log = logAccess(user);
+        const sql = `${this.selectSql} WHERE u.id_project = ? AND ${log.sql} ORDER BY u.update_date DESC, u.created_at DESC`;
+        return await dal.execute(sql, [idProject, ...log.values]) as UpdateModel[];
     }
 
 
@@ -45,8 +53,9 @@ class UpdateService {
             ? { sql: "1 = 1", values: [] as number[] }
             : { sql: "EXISTS (SELECT 1 FROM project_members m WHERE m.id_project = u.id_project AND m.id_user = ?)", values: [user.idUser] };
 
-        const sql = `${this.selectSql} WHERE ${access.sql} ORDER BY u.update_date DESC, u.created_at DESC`;
-        return await dal.execute(sql, access.values) as UpdateModel[];
+        const log = logAccess(user);
+        const sql = `${this.selectSql} WHERE ${access.sql} AND ${log.sql} ORDER BY u.update_date DESC, u.created_at DESC`;
+        return await dal.execute(sql, [...access.values, ...log.values]) as UpdateModel[];
     }
 
 

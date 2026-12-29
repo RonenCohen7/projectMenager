@@ -15,6 +15,7 @@ class AuthController {
         this.router.post("/api/auth/request-code", loginCodeLimiter, this.requestCode);
         this.router.post("/api/auth/verify-code", loginCodeLimiter, this.verifyCode);
         this.router.get("/api/auth/me", verifyToken, this.me);
+        this.router.get("/api/auth/session", this.session);
         this.router.post("/api/auth/logout", this.logout);
     }
 
@@ -64,6 +65,28 @@ class AuthController {
 
             response.json(user);
 
+        } catch (err) {
+            next(err)
+        }
+    }
+
+
+    //Is the cookie still valid? Read-only and always 200, so the browser can check before ending a session.
+    private async session(request: Request, response: Response, next: NextFunction): Promise<void> {
+        try {
+            response.set("Cache-Control", "no-store");
+            const token = readToken(request);
+            const result = token ? await resolveToken(token) : { reason: "missing_cookie" };
+
+            if ("reason" in result) {
+                //The browser thought it was still logged in - keep the reason for investigation
+                if (request.header("x-session-expected")) securityLog("auth_rejected", request, { reason: result.reason });
+                response.json({ active: false });
+                return;
+            }
+
+            const user = await authService.getActiveUser(result.user.idUser);
+            response.json({ active: true, user, expiresAt: result.payload.exp! * 1000 });
         } catch (err) {
             next(err)
         }

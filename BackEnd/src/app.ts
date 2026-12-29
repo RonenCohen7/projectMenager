@@ -22,6 +22,9 @@ import { liveController } from "./controllers/live-controller";
 import { liveService } from "./services/live-service";
 import { userService } from "./services/users-service";
 import { chapterService } from "./services/chapters-service";
+import { taskService } from "./services/tasks-service";
+import { projectService } from "./services/projects-service";
+import { notificationController } from "./controllers/notifications-controller";
 
 
 
@@ -83,6 +86,7 @@ class App {
             app.use(clientController.router);
             app.use(projectController.router);
             app.use(taskController.router);
+            app.use(notificationController.router);
             app.use(planController.router);
             app.use(infoController.router);
             app.use(hiringController.router);
@@ -93,6 +97,8 @@ class App {
 
             await userService.ensureSchema();
             await chapterService.ensureSchema();
+            await projectService.ensureSchema();
+            await taskService.ensureSchema();
             await userService.ensureAdmin();
 
             app.listen(appConfig.port, () => {

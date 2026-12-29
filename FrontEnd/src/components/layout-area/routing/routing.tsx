@@ -18,7 +18,6 @@ import { HoursList } from "../../project-area/hours-list/hours-list";
 import { Home } from "../../pages-area/home/home";
 
 
-const managerPlus = [UserRole.Admin, UserRole.Manager];
 const adminOnly = [UserRole.Admin];
 
 
@@ -29,18 +28,18 @@ export function Routing() {
             <Route path="/login" element={<Login />} />
 
             <Route path="/projects" element={<AuthGuard><ProjectList tab="active" /></AuthGuard>} />
-            <Route path="/hours" element={<AuthGuard><HoursList /></AuthGuard>} />
-            <Route path="/leads" element={<AuthGuard><ProjectList tab="lead" /></AuthGuard>} />
+            <Route path="/hours" element={<AuthGuard roles={adminOnly}><HoursList /></AuthGuard>} />
+            <Route path="/leads" element={<AuthGuard roles={adminOnly}><ProjectList tab="lead" /></AuthGuard>} />
             <Route path="/done" element={<AuthGuard><ProjectList tab="done" /></AuthGuard>} />
             <Route path="/meeting" element={<AuthGuard><StatusMeeting /></AuthGuard>} />
             <Route path="/board" element={<AuthGuard><KanbanBoard /></AuthGuard>} />
             <Route path="/tasks" element={<AuthGuard><TaskList /></AuthGuard>} />
-            <Route path="/agenda" element={<AuthGuard><Agenda /></AuthGuard>} />
-            <Route path="/plan" element={<AuthGuard><WorkPlan /></AuthGuard>} />
-            <Route path="/info" element={<AuthGuard><InfoList /></AuthGuard>} />
+            <Route path="/agenda" element={<AuthGuard roles={adminOnly}><Agenda /></AuthGuard>} />
+            <Route path="/plan" element={<AuthGuard roles={adminOnly}><WorkPlan /></AuthGuard>} />
+            <Route path="/info" element={<AuthGuard roles={adminOnly}><InfoList /></AuthGuard>} />
 
-            {/* Clients needed for manager project forms; department-wide boards are admin-only */}
-            <Route path="/clients" element={<AuthGuard roles={managerPlus}><ClientList /></AuthGuard>} />
+            {/* Management pages are admin-only; managers still load clients inside the project form */}
+            <Route path="/clients" element={<AuthGuard roles={adminOnly}><ClientList /></AuthGuard>} />
             <Route path="/invoices" element={<AuthGuard roles={adminOnly}><InvoiceList /></AuthGuard>} />
             <Route path="/staff" element={<AuthGuard roles={adminOnly}><StaffList /></AuthGuard>} />
             <Route path="/load-map" element={<AuthGuard roles={adminOnly}><LoadMap /></AuthGuard>} />

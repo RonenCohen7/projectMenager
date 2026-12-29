@@ -18,13 +18,13 @@ import "react-toastify/dist/ReactToastify.css";
 import "./index.css";
 
 import { store } from "./components/redux/store";
-import { logout } from "./components/redux/auth-slice";
+import { authService } from "./components/service/authService";
 import { theme } from "./components/utils/theme";
 import { Layout } from "./components/layout-area/layout/layout";
 import { clientId } from "./components/service/liveService";
 
 
-//Token is sent by the browser in the httpOnly cookie. 401 -> back to login
+//Token is sent by the browser in the httpOnly cookie. 401 -> confirm with the server before going back to login
 axios.defaults.withCredentials = true;
 
 axios.interceptors.request.use(config => {
@@ -35,9 +35,13 @@ axios.interceptors.request.use(config => {
 
 axios.interceptors.response.use(
     response => response,
-    error => {
-        if (error?.response?.status === 401 && store.getState().auth.user) {
-            store.dispatch(logout());
+    async error => {
+        const config = error?.config;
+        if (error?.response?.status === 401 && store.getState().auth.user && config && !config.sessionChecked && !String(config.url).includes("auth/verify-code")) {
+            if (await authService.confirmSession()) {
+                config.sessionChecked = true;
+                return axios(config);
+            }
         }
         return Promise.reject(error);
     }
@@ -51,7 +55,7 @@ const rtlCache = createCache({
 });
 
 
-createRoot(document.getElementById("root")!).render(
+authService.restoreOnLoad().finally(() => createRoot(document.getElementById("root")!).render(
     <StrictMode>
         <Provider store={store}>
             <CacheProvider value={rtlCache}>
@@ -67,4 +71,4 @@ createRoot(document.getElementById("root")!).render(
             </CacheProvider>
         </Provider>
     </StrictMode>
-);
+));

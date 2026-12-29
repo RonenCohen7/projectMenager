@@ -111,6 +111,7 @@ export class ChapterStageModel {
     stageName!: string | null;
     sortOrder!: number;
     status!: ChapterStageStatus;
+    stageNote!: string | null;
     idAssignee!: number | null;
     assigneeName!: string | null;
     dueDate!: string | null;
@@ -120,6 +121,7 @@ export class ChapterStageModel {
 export class ChapterStageDto {
     stageName?: string | null;
     status?: ChapterStageStatus;
+    stageNote?: string | null;
     idAssignee?: number | null;
     dueDate?: string | null;
     endDate?: string | null;

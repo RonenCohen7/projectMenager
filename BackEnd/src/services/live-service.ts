@@ -70,6 +70,15 @@ class LiveService {
     }
 
 
+    //Send an event to one user's open browsers
+    public sendToUser(idUser: number, event: LiveEvent): void {
+        const message = `event: change\ndata: ${JSON.stringify(event)}\n\n`;
+        for (const client of this.clients) {
+            if (client.idUser === idUser) client.response.write(message);
+        }
+    }
+
+
     //Middleware - after every successful change (POST/PUT/PATCH/DELETE) notify all browsers
     public notifyOnChange = (request: Request, response: Response, next: NextFunction): void => {
 
